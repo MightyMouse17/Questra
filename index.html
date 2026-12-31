@@ -105,7 +105,9 @@
       margin: 12px 0 4px;
     }
 
-    input, select {
+    input[type="text"],
+    input[type="number"],
+    select {
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
@@ -130,32 +132,53 @@
     .owl-svg {
       width: 62px;
       height: 62px;
-      transition: fill 0.2s;
     }
 
     .owl-body {
       fill: var(--owl-color);
+      transition: fill 0.15s;
     }
 
     .color-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       justify-content: center;
-      margin: 10px 0 6px;
+      margin: 10px 0 8px;
       flex-wrap: wrap;
     }
 
     .swatch {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      border: 3px solid transparent;
+      border: 3px solid var(--border);
       cursor: pointer;
     }
 
     .swatch.active {
       border-color: var(--text);
-      transform: scale(1.1);
+      transform: scale(1.12);
+    }
+
+    .custom-color-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 8px 0 4px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="color"] {
+      width: 44px;
+      height: 32px;
+      padding: 0;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
     }
 
     .primary-btn {
@@ -293,9 +316,14 @@
         </svg>
       </div>
       <h2 style="text-align:center;">Meet Ollie the Orbit Owl</h2>
-      <p style="text-align:center;">Pick your avatar color and set up your Questra account to start earning Energy.</p>
+      <p style="text-align:center;">Pick a preset or choose any custom color from the rainbow spectrum.</p>
 
       <div class="color-row" id="colorPicker"></div>
+
+      <div class="custom-color-wrap">
+        <span>🌈 Custom color:</span>
+        <input type="color" id="rainbowPicker" value="#60a5fa" aria-label="Pick any custom color for Ollie" />
+      </div>
 
       <label for="nameInput">First Name / Display Name</label>
       <input id="nameInput" type="text" placeholder="e.g., Alex" />
@@ -405,22 +433,46 @@
       { name: "Starlight Diamond", min: 2000, color: "#67e8f9" }
     ];
 
-    const COLORS = ["#60a5fa", "#4ade80", "#fbbf24", "#a78bfa", "#f472b6", "#22d3ee"];
+    const COLORS = [
+      "#60a5fa", // sky blue
+      "#1e3a8a", // dark blue
+      "#4ade80", // green
+      "#fef08a", // light yellow
+      "#fbbf24", // amber
+      "#a78bfa", // purple
+      "#f472b6", // pink
+      "#8b5a2b", // brown
+      "#1f2937"  // black
+    ];
     let selectedColor = COLORS[0];
 
     const colorPicker = document.getElementById("colorPicker");
+    const rainbowPicker = document.getElementById("rainbowPicker");
+
+    function setOwlColor(hex, fromSwatch = false) {
+      selectedColor = hex;
+      document.documentElement.style.setProperty("--owl-color", hex);
+      rainbowPicker.value = hex;
+      if (!fromSwatch) {
+        document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+      }
+    }
+
     COLORS.forEach(c => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "swatch" + (c === selectedColor ? " active" : "");
       btn.style.background = c;
       btn.onclick = () => {
-        selectedColor = c;
         document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
         btn.classList.add("active");
-        document.documentElement.style.setProperty("--owl-color", c);
+        setOwlColor(c, true);
       };
       colorPicker.appendChild(btn);
+    });
+
+    rainbowPicker.addEventListener("input", (e) => {
+      setOwlColor(e.target.value, false);
     });
 
     const themeBtn = document.getElementById("themeBtn");
