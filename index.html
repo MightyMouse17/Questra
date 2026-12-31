@@ -881,3 +881,65 @@
       const user = getUser();
       const cls = (user.classes || []).find(c => c.id === activeClassId);
       if (cls) {
+        cls.lastFile = file.name;
+        saveUser(user);
+        document.getElementById("uploadedFileStatus").textContent = `Uploaded: ${file.name}`;
+      }
+    });
+
+    document.getElementById("createStudyGoalBtn").onclick = () => {
+      alert("Study Goal setup coming next! Ollie will ask about your test date, topics, and question types to build your custom path.");
+    };
+    document.getElementById("createLearningGoalBtn").onclick = () => {
+      alert("Learning Goal setup coming next! Perfect for self-paced topics like mastering Italian.");
+    };
+    document.getElementById("createTestMeBtn").onclick = () => {
+      alert("Test Me mode coming next! You'll choose between Instant Feedback and True Testing mode.");
+    };
+
+    function bootApp(user) {
+      document.getElementById("signupView").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      document.getElementById("navBar").classList.remove("hidden");
+      renderProfile(user);
+      renderClassesList();
+    }
+
+    const existing = getUser();
+    if (existing) bootApp(existing);
+
+    document.getElementById("saveAccountBtn").onclick = () => {
+      const user = {
+        name: document.getElementById("nameInput").value.trim() || "Explorer",
+        grade: document.getElementById("gradeInput").value,
+        age: document.getElementById("ageInput").value.trim(),
+        school: document.getElementById("schoolInput").value.trim(),
+        color: selectedOwlColor,
+        bgColor: selectedBgColor,
+        energy: 0,
+        classes: []
+      };
+      saveUser(user);
+      bootApp(user);
+    };
+
+    document.getElementById("addEnergyBtn").onclick = () => {
+      const user = getUser();
+      user.energy = (user.energy || 0) + 25;
+      saveUser(user);
+      renderProfile(user);
+    };
+
+    document.getElementById("resetAccountBtn").onclick = () => {
+      if (confirm("Go back to edit/reset your account?")) {
+        localStorage.removeItem("questra_user");
+        location.reload();
+      }
+    };
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => showTab(btn.dataset.tab);
+    });
+  </script>
+</body>
+</html>
