@@ -6,78 +6,484 @@
   <title>Questra</title>
   <style>
     :root {
-      --bg: #f5f7fb;
+      --bg: #f4f7fb;
       --card: #ffffff;
       --text: #1b2234;
-      --accent: #4c8bf5;
       --muted: #5a657d;
+      --border: #dfe5f0;
+      --accent: #3b82f6;
+      --accent-soft: #e0ecff;
+      --owl-color: #60a5fa;
     }
 
     body.dark {
-      --bg: #0f1526;
-      --card: #18213a;
+      --bg: #0b1020;
+      --card: #151d36;
       --text: #eef2ff;
-      --accent: #6ee7ff;
       --muted: #9aa7c7;
+      --border: #253052;
+      --accent: #67e8f9;
+      --accent-soft: #1a2a47;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
       color: var(--text);
-      display: flex;
-      justify-content: center;
-      align-items: center;
       min-height: 100vh;
-      transition: background-color 0.25s, color 0.25s;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 16px 88px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .card {
-      background-color: var(--card);
-      padding: 2rem;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 20px;
-      text-align: center;
-      max-width: 380px;
-      width: 90%;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
     }
 
-    .owl {
-      font-size: 4rem;
-      margin-bottom: 0.5rem;
+    .hidden {
+      display: none !important;
     }
 
-    h1 {
-      margin: 0.25rem 0;
-      font-size: 2rem;
+    h1, h2, h3 {
+      margin: 0 0 8px;
     }
 
     p {
+      margin: 0 0 12px;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.45;
+      font-size: 0.95rem;
     }
 
-    button {
-      margin-top: 1rem;
-      padding: 0.7rem 1.2rem;
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 12px 0 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .avatar-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      margin: 0 auto 12px;
+      background: var(--owl-color);
+      box-shadow: 0 0 0 4px var(--card), 0 0 0 6px var(--owl-color);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .color-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 10px 0 6px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .swatch.active {
+      border-color: var(--text);
+      transform: scale(1.1);
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
       border: none;
-      border-radius: 999px;
-      background-color: var(--accent);
+      border-radius: 14px;
+      background: var(--accent);
       color: #0b1020;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text);
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .tier-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 15%;
+      transition: width 0.3s ease;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.05rem;
+    }
+
+    .stat-box span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      padding: 8px 16px;
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--text);
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="owl">🦉</div>
-    <h1>Questra</h1>
-    <p>Ollie the Orbit Owl is ready for takeoff! Tier 1: Sky Quartz</p>
-    <button onclick="document.body.classList.toggle('dark')">
-      Toggle Light / Dark Mode
-    </button>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">🦉 Questra</div>
+      <button class="icon-btn" id="themeBtn">🌙 Dark</button>
+    </div>
+
+    <!-- ONBOARDING / CREATE ACCOUNT -->
+    <section id="signupView" class="card">
+      <div class="avatar-circle" id="signupAvatar">🦉</div>
+      <h2 style="text-align:center;">Meet Ollie the Orbit Owl</h2>
+      <p style="text-align:center;">Pick your avatar color and set up your Questra account to start earning Energy.</p>
+
+      <div class="color-row" id="colorPicker"></div>
+
+      <label for="nameInput">First Name / Display Name</label>
+      <input id="nameInput" type="text" placeholder="e.g., Alex" />
+
+      <label for="gradeInput">Grade</label>
+      <select id="gradeInput">
+        <option value="6th">6th Grade</option>
+        <option value="7th">7th Grade</option>
+        <option value="8th">8th Grade</option>
+        <option value="9th">9th Grade (Freshman)</option>
+        <option value="10th" selected>10th Grade (Sophomore)</option>
+        <option value="11th">11th Grade (Junior)</option>
+        <option value="12th">12th Grade (Senior)</option>
+        <option value="College">College</option>
+      </select>
+
+      <label for="ageInput">Age</label>
+      <input id="ageInput" type="number" min="10" max="99" placeholder="e.g., 15" />
+
+      <label for="schoolInput">School Name</label>
+      <input id="schoolInput" type="text" placeholder="e.g., Oakridge High School" />
+
+      <button class="primary-btn" id="saveAccountBtn">Launch My Questra Account 🚀</button>
+    </section>
+
+    <!-- MAIN APP VIEWS -->
+    <div id="mainApp" class="hidden">
+      <!-- PERSONAL INFO TAB -->
+      <section id="tab-profile">
+        <div class="card" style="text-align:center;">
+          <div class="avatar-circle" id="profileAvatar">🦉</div>
+          <h2 id="profileName">Student</h2>
+          <p id="profileMeta">Grade · School</p>
+          <div class="tier-badge" id="tierBadge">Tier 1: Sky Quartz</div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="energyFill"></div>
+          </div>
+          <p id="energyText" style="margin-bottom:4px;">0 / 100 Energy to Tier 2</p>
+          <button class="secondary-btn" id="addEnergyBtn">⚡ Test: +25 Study Energy</button>
+        </div>
+
+        <div class="card">
+          <h3>Your Statistics</h3>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <strong>—</strong>
+              <span>Top Subject</span>
+            </div>
+            <div class="stat-box">
+              <strong>—</strong>
+              <span>Needs Work</span>
+            </div>
+          </div>
+          <p style="margin-top:12px;">Career paths, Friends, Friend Groups, and Leaderboards will plug right into this page in Phase 4!</p>
+          <button class="secondary-btn" id="resetAccountBtn">Edit / Reset Account</button>
+        </div>
+      </section>
+
+      <!-- CLASSES TAB -->
+      <section id="tab-classes" class="hidden">
+        <div class="card">
+          <h2>My Classes</h2>
+          <p>This is where your classes will live. In Phase 3, we'll add the <strong>+ Add Class</strong> popup, search filters, and Duolingo-style Study Goal lesson circles!</p>
+          <button class="primary-btn" onclick="alert('Phase 3 is up next—we will build the Add Class search box right here!')">+ Add Class (Coming in Phase 3)</button>
+        </div>
+      </section>
+
+      <!-- SCHEDULE TAB -->
+      <section id="tab-schedule" class="hidden">
+        <div class="card">
+          <h2>Next Year's Schedule</h2>
+          <p>Your school-specific course planner and College / Career Chat will live here once we connect AI in Phase 4.</p>
+        </div>
+      </section>
+    </div>
   </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="nav-bar hidden" id="navBar">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="profile">👤 Profile</button>
+      <button class="nav-btn" data-tab="classes">📚 Classes</button>
+      <button class="nav-btn" data-tab="schedule">📅 Schedule</button>
+    </div>
+  </nav>
+
+  <script>
+    const TIERS = [
+      { name: "Sky Quartz", min: 0, color: "#7dd3fc" },
+      { name: "Moonstone", min: 100, color: "#cbd5e1" },
+      { name: "Peridot Orbit", min: 250, color: "#4ade80" },
+      { name: "Sun Amber", min: 450, color: "#fbbf24" },
+      { name: "Nebula Amethyst", min: 700, color: "#a78bfa" },
+      { name: "Comet Sapphire", min: 1000, color: "#3b82f6" },
+      { name: "Solar Gold", min: 1400, color: "#facc15" },
+      { name: "Starlight Diamond", min: 2000, color: "#67e8f9" }
+    ];
+
+    const COLORS = ["#60a5fa", "#4ade80", "#fbbf24", "#a78bfa", "#f472b6", "#22d3ee"];
+    let selectedColor = COLORS[0];
+
+    const colorPicker = document.getElementById("colorPicker");
+    COLORS.forEach(c => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "swatch" + (c === selectedColor ? " active" : "");
+      btn.style.background = c;
+      btn.onclick = () => {
+        selectedColor = c;
+        document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.documentElement.style.setProperty("--owl-color", c);
+      };
+      colorPicker.appendChild(btn);
+    });
+
+    // Theme toggle
+    const themeBtn = document.getElementById("themeBtn");
+    function applyTheme(dark) {
+      document.body.classList.toggle("dark", dark);
+      themeBtn.textContent = dark ? "☀️ Light" : "🌙 Dark";
+      localStorage.setItem("questra_dark", dark ? "1" : "0");
+    }
+    applyTheme(localStorage.getItem("questra_dark") === "1");
+    themeBtn.onclick = () => applyTheme(!document.body.classList.contains("dark"));
+
+    function getTierInfo(energy) {
+      let idx = 0;
+      for (let i = 0; i < TIERS.length; i++) {
+        if (energy >= TIERS[i].min) idx = i;
+      }
+      const current = TIERS[idx];
+      const next = TIERS[idx + 1];
+      return { number: idx + 1, current, next };
+    }
+
+    function renderApp(user) {
+      document.getElementById("signupView").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      document.getElementById("navBar").classList.remove("hidden");
+
+      document.documentElement.style.setProperty("--owl-color", user.color || COLORS[0]);
+      document.getElementById("profileName").textContent = user.name || "Explorer";
+      document.getElementById("profileMeta").textContent =
+        `${user.grade} Grade · ${user.school || "School not set"} · Age ${user.age || "—"}`;
+
+      const energy = user.energy || 0;
+      const { number, current, next } = getTierInfo(energy);
+      document.getElementById("tierBadge").textContent = `Tier ${number}: ${current.name}`;
+
+      if (next) {
+        const pct = Math.min(100, Math.round(((energy - current.min) / (next.min - current.min)) * 100));
+        document.getElementById("energyFill").style.width = `${pct}%`;
+        document.getElementById("energyText").textContent =
+          `${energy} / ${next.min} Energy to Tier ${number + 1} (${next.name})`;
+      } else {
+        document.getElementById("energyFill").style.width = "100%";
+        document.getElementById("energyText").textContent = `${energy} Energy · Max Tier Reached!`;
+      }
+    }
+
+    // Load saved account
+    const saved = localStorage.getItem("questra_user");
+    if (saved) {
+      renderApp(JSON.parse(saved));
+    }
+
+    // Save new account
+    document.getElementById("saveAccountBtn").onclick = () => {
+      const name = document.getElementById("nameInput").value.trim() || "Explorer";
+      const grade = document.getElementById("gradeInput").value;
+      const age = document.getElementById("ageInput").value.trim();
+      const school = document.getElementById("schoolInput").value.trim();
+      const user = { name, grade, age, school, color: selectedColor, energy: 0 };
+      localStorage.setItem("questra_user", JSON.stringify(user));
+      renderApp(user);
+    };
+
+    // Test energy button
+    document.getElementById("addEnergyBtn").onclick = () => {
+      const user = JSON.parse(localStorage.getItem("questra_user"));
+      user.energy = (user.energy || 0) + 25;
+      localStorage.setItem("questra_user", JSON.stringify(user));
+      renderApp(user);
+    };
+
+    // Reset / edit account
+    document.getElementById("resetAccountBtn").onclick = () => {
+      if (confirm("Go back to edit/reset your account?")) {
+        localStorage.removeItem("questra_user");
+        location.reload();
+      }
+    };
+
+    // Bottom tab navigation
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["profile", "classes", "schedule"].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
+        });
+      };
+    });
+  </script>
 </body>
 </html>
