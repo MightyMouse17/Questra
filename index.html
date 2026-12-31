@@ -98,6 +98,7 @@
 
     input[type="text"],
     input[type="number"],
+    input[type="date"],
     select,
     textarea {
       width: 100%;
@@ -108,6 +109,11 @@
       color: var(--text);
       font-size: 0.95rem;
       font-family: inherit;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
     }
 
     .avatar-circle {
@@ -154,7 +160,7 @@
 
     .primary-btn {
       width: 100%;
-      margin-top: 12px;
+      margin-top: 14px;
       padding: 12px;
       border: none;
       border-radius: 14px;
@@ -545,7 +551,7 @@
             <h2 style="margin:0;">My Classes</h2>
             <button class="small-btn" id="openAddClassBtn">+ Add Class</button>
           </div>
-          <p>Tap any class to open its page, upload notes, and create a named Study Path.</p>
+          <p>Tap any class to open its page, upload notes, and create a Study Goal or Learning Goal.</p>
           <div id="myClassesList"></div>
         </div>
       </section>
@@ -562,9 +568,9 @@
             </div>
           </div>
 
-          <label for="uploadContentInput">Upload Study Content (Notes, PDFs, Images, or Docs)</label>
+          <label for="uploadContentInput">General Class Content (Notes, PDFs, Images, or Docs)</label>
           <input type="file" id="uploadContentInput" accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx,.ppt,.pptx" />
-          <p id="uploadedFileStatus" style="margin-top:6px; font-size:0.82rem;">No files uploaded yet.</p>
+          <p id="uploadedFileStatus" style="margin-top:6px; font-size:0.82rem;">No class files uploaded yet.</p>
 
           <h3 style="margin-top:14px;">Create</h3>
           <div class="create-grid">
@@ -575,24 +581,25 @@
         </div>
 
         <div class="card">
-          <h3>My Study Paths</h3>
-          <p id="goalsEmptyMsg">No study paths yet. Tap <strong>🎯 Study Goal</strong> or <strong>🌱 Learning Goal</strong> above to create and name one for an upcoming test or topic!</p>
+          <h3>My Study & Learning Goals</h3>
+          <p id="goalsEmptyMsg">No goals yet. Tap <strong>🎯 Study Goal</strong> for an upcoming exam or <strong>🌱 Learning Goal</strong> to master a topic!</p>
           <div id="classGoalsList"></div>
         </div>
       </section>
 
-      <!-- SPECIFIC STUDY PATH VIEW -->
+      <!-- SPECIFIC GOAL PATH VIEW -->
       <section id="tab-path-detail" class="hidden">
         <button class="icon-btn" id="backToClassDetailBtn" style="margin-bottom:12px;">← Back to Class</button>
         <div class="card">
           <div style="display:flex; align-items:center; gap:12px;">
             <div class="class-icon" id="pathIcon">🎯</div>
             <div>
-              <h2 id="pathTitle" style="margin:0;">Study Path</h2>
-              <p id="pathMeta" style="margin:0; font-size:0.85rem;">Study Goal</p>
+              <h2 id="pathTitle" style="margin:0;">Goal Name</h2>
+              <p id="pathMeta" style="margin:0; font-size:0.85rem;">Goal Details</p>
             </div>
           </div>
-          <p style="margin-top:10px; font-size:0.85rem;">Tap any session below to preview it. Energy is only earned once you complete a session.</p>
+          <p id="pathExtraInfo" style="margin-top:10px; font-size:0.85rem;"></p>
+          <p style="font-size:0.85rem;">Tap any session below to preview it. Energy is only earned once you complete a session.</p>
           <div class="path-wrap" id="studyPathNodes"></div>
         </div>
       </section>
@@ -635,27 +642,46 @@
     </div>
   </div>
 
-  <!-- CREATE GOAL MODAL -->
-  <div class="modal-backdrop hidden" id="createGoalModal">
+  <!-- CREATE STUDY GOAL MODAL -->
+  <div class="modal-backdrop hidden" id="createStudyGoalModal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 id="createGoalModalTitle" style="margin:0;">Create Study Path</h3>
-        <button class="icon-btn" id="closeCreateGoalBtn">✕</button>
+        <h3 style="margin:0;">🎯 New Study Goal</h3>
+        <button class="icon-btn" id="closeStudyGoalModalBtn">✕</button>
       </div>
-      <label for="goalNameInput">Name this Study Path</label>
-      <input id="goalNameInput" type="text" placeholder="e.g., Unit 3 Cell Biology Test" />
 
-      <label for="goalIconSelect">Pick a Visual Theme</label>
-      <select id="goalIconSelect">
-        <option value="🎯">🎯 Target / Exam Prep</option>
-        <option value="🚀">🚀 Rocket / Deep Dive</option>
-        <option value="🧪">🧪 Lab / Experiment</option>
-        <option value="📚">📚 Book / Reading</option>
-        <option value="🌟">🌟 Star / Review</option>
-        <option value="🧠">🧠 Brain / Mastery</option>
-      </select>
+      <label for="studyGoalNameInput">Name of Study Goal</label>
+      <input id="studyGoalNameInput" type="text" placeholder="e.g., Chapter 5 Midterm" />
 
-      <button class="primary-btn" id="confirmCreateGoalBtn">Create Study Path</button>
+      <label for="examDateInput">Date of Exam</label>
+      <input id="examDateInput" type="date" />
+
+      <label for="studyGoalFileInput">Upload Specific Content for This Study Goal</label>
+      <input id="studyGoalFileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx,.ppt,.pptx" />
+      <p id="studyGoalFileName" style="margin-top:4px; font-size:0.8rem;">No specific file chosen yet.</p>
+
+      <label for="unitDescInput">Describe the Unit or Topics Covered</label>
+      <textarea id="unitDescInput" placeholder="e.g., Cellular respiration, glycolysis, Krebs cycle, ATP yield..."></textarea>
+
+      <button class="primary-btn" id="confirmStudyGoalBtn">Create Study Goal</button>
+    </div>
+  </div>
+
+  <!-- CREATE LEARNING GOAL MODAL -->
+  <div class="modal-backdrop hidden" id="createLearningGoalModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">🌱 New Learning Goal</h3>
+        <button class="icon-btn" id="closeLearningGoalModalBtn">✕</button>
+      </div>
+
+      <label for="learningGoalNameInput">Name of Learning Goal</label>
+      <input id="learningGoalNameInput" type="text" placeholder="e.g., Master Conversational Italian" />
+
+      <label for="masteryDateInput">Date of Mastery</label>
+      <input id="masteryDateInput" type="date" />
+
+      <button class="primary-btn" id="confirmLearningGoalBtn">Create Learning Goal</button>
     </div>
   </div>
 
@@ -666,7 +692,7 @@
         <h3 id="sessionModalTitle" style="margin:0;">Session</h3>
         <button class="icon-btn" id="closeSessionModalBtn">✕</button>
       </div>
-      <p id="sessionModalDesc" style="margin-top:10px;">
+      <p style="margin-top:10px;">
         Actual AI quizzes, flashcards, hints, and practice questions will launch right inside this screen in Phase 4!
       </p>
       <button class="primary-btn" id="markSessionDoneBtn">Mark Session Complete (+25 Energy)</button>
@@ -715,8 +741,8 @@
     let filterSubject = "All";
     let activeClassId = null;
     let activeGoalId = null;
-    let pendingGoalType = "Study Goal";
     let activeSessionIdx = null;
+    let pendingStudyFileName = null;
 
     document.getElementById("owlColorPicker").addEventListener("input", (e) => {
       selectedOwlColor = e.target.value;
@@ -790,7 +816,7 @@
             <div class="class-icon">${c.icon}</div>
             <div>
               <strong>${c.name}</strong>
-              <div style="font-size:0.8rem; color:var(--muted);">${c.subject} · ${(c.goals || []).length} study path(s)</div>
+              <div style="font-size:0.8rem; color:var(--muted);">${c.subject} · ${(c.goals || []).length} goal(s)</div>
             </div>
           </div>
           <span>›</span>
@@ -808,6 +834,17 @@
       });
     }
 
+    function formatGoalSubtitle(goal) {
+      const doneCount = goal.lessons.filter(l => l.done).length;
+      if (goal.type === "Study Goal") {
+        const datePart = goal.examDate ? `Exam: ${goal.examDate}` : "No exam date set";
+        return `Study Goal · ${datePart} · ${doneCount}/${goal.lessons.length} done`;
+      } else {
+        const datePart = goal.masteryDate ? `Mastery Target: ${goal.masteryDate}` : "No mastery date set";
+        return `Learning Goal · ${datePart} · ${doneCount}/${goal.lessons.length} done`;
+      }
+    }
+
     window.openClassDetail = function(classId) {
       activeClassId = classId;
       const user = getUser();
@@ -819,25 +856,22 @@
       document.getElementById("detailMeta").textContent =
         `${cls.subject} · ${cls.inSchool ? "In My School" : "Extra Learning"}`;
       document.getElementById("uploadedFileStatus").textContent =
-        cls.lastFile ? `Last uploaded: ${cls.lastFile}` : "No files uploaded yet.";
+        cls.lastFile ? `Last class file: ${cls.lastFile}` : "No class files uploaded yet.";
 
       const goals = cls.goals || [];
       document.getElementById("goalsEmptyMsg").classList.toggle("hidden", goals.length > 0);
-      document.getElementById("classGoalsList").innerHTML = goals.map(g => {
-        const doneCount = g.lessons.filter(l => l.done).length;
-        return `
-          <div class="goal-item" onclick="openStudyPath('${g.id}')">
-            <div class="class-left">
-              <div class="class-icon">${g.icon}</div>
-              <div>
-                <strong>${g.name}</strong>
-                <div style="font-size:0.8rem; color:var(--muted);">${g.type} · ${doneCount}/${g.lessons.length} sessions done</div>
-              </div>
+      document.getElementById("classGoalsList").innerHTML = goals.map(g => `
+        <div class="goal-item" onclick="openStudyPath('${g.id}')">
+          <div class="class-left">
+            <div class="class-icon">${g.icon}</div>
+            <div>
+              <strong>${g.name}</strong>
+              <div style="font-size:0.8rem; color:var(--muted);">${formatGoalSubtitle(g)}</div>
             </div>
-            <span>›</span>
           </div>
-        `;
-      }).join("");
+          <span>›</span>
+        </div>
+      `).join("");
 
       showTab("class-detail");
     };
@@ -851,232 +885,9 @@
 
       document.getElementById("pathIcon").textContent = goal.icon;
       document.getElementById("pathTitle").textContent = goal.name;
-      document.getElementById("pathMeta").textContent = `${goal.type} · ${cls.name}`;
 
-      document.getElementById("studyPathNodes").innerHTML = goal.lessons.map((l, i) => {
-        const offset = i % 2 === 1 ? "offset-right" : (i === 2 ? "offset-left" : "");
-        const unlocked = i === 0 || goal.lessons[i - 1].done || l.done;
-        const stateClass = l.done ? "done" : (unlocked ? "unlocked" : "");
-        return `
-          <button class="path-node ${stateClass} ${offset}" onclick="openSessionModal(${i})">
-            <span style="font-size:1.1rem;">${l.done ? "✓" : l.emoji}</span>
-            <span style="font-size:0.65rem;">${l.title}</span>
-          </button>
-        `;
-      }).join("");
-
-      showTab("path-detail");
-    };
-
-    window.openSessionModal = function(idx) {
-      activeSessionIdx = idx;
-      const user = getUser();
-      const cls = (user.classes || []).find(c => c.id === activeClassId);
-      const goal = (cls.goals || []).find(g => g.id === activeGoalId);
-      const lesson = goal.lessons[idx];
-
-      document.getElementById("sessionModalTitle").textContent = `${lesson.emoji} ${lesson.title}`;
-      document.getElementById("markSessionDoneBtn").textContent =
-        lesson.done ? "Already Completed ✓" : "Mark Session Complete (+25 Energy)";
-      document.getElementById("markSessionDoneBtn").disabled = lesson.done;
-      document.getElementById("sessionModal").classList.remove("hidden");
-    };
-
-    document.getElementById("markSessionDoneBtn").onclick = () => {
-      const user = getUser();
-      const cls = (user.classes || []).find(c => c.id === activeClassId);
-      const goal = (cls.goals || []).find(g => g.id === activeGoalId);
-      const lesson = goal.lessons[activeSessionIdx];
-      if (!lesson.done) {
-        lesson.done = true;
-        user.energy = (user.energy || 0) + 25;
-        saveUser(user);
-        renderProfile(user);
-      }
-      document.getElementById("sessionModal").classList.add("hidden");
-      openStudyPath(activeGoalId);
-    };
-
-    document.getElementById("closeSessionModalBtn").onclick = () =>
-      document.getElementById("sessionModal").classList.add("hidden");
-    document.getElementById("closeSessionCancelBtn").onclick = () =>
-      document.getElementById("sessionModal").classList.add("hidden");
-
-    function openCreateGoalModal(type) {
-      pendingGoalType = type;
-      document.getElementById("createGoalModalTitle").textContent = `New ${type}`;
-      document.getElementById("goalNameInput").value = "";
-      document.getElementById("createGoalModal").classList.remove("hidden");
-    }
-
-    document.getElementById("createStudyGoalBtn").onclick = () => openCreateGoalModal("Study Goal");
-    document.getElementById("createLearningGoalBtn").onclick = () => openCreateGoalModal("Learning Goal");
-    document.getElementById("closeCreateGoalBtn").onclick = () =>
-      document.getElementById("createGoalModal").classList.add("hidden");
-
-    document.getElementById("confirmCreateGoalBtn").onclick = () => {
-      const name = document.getElementById("goalNameInput").value.trim() || `${pendingGoalType}`;
-      const icon = document.getElementById("goalIconSelect").value;
-      const user = getUser();
-      const cls = (user.classes || []).find(c => c.id === activeClassId);
-      if (!cls) return;
-      cls.goals = cls.goals || [];
-      cls.goals.push({
-        id: "goal-" + Date.now(),
-        name,
-        type: pendingGoalType,
-        icon,
-        lessons: [
-          { title: "Pre-Quiz", emoji: "🔎", done: false },
-          { title: "Lesson 1", emoji: "📘", done: false },
-          { title: "Lesson 2", emoji: "🧩", done: false },
-          { title: "Mock Exam", emoji: "🏆", done: false }
-        ]
-      });
-      saveUser(user);
-      document.getElementById("createGoalModal").classList.add("hidden");
-      openClassDetail(activeClassId);
-      renderClassesList();
-    };
-
-    function renderCatalog() {
-      const query = document.getElementById("classSearchInput").value.trim().toLowerCase();
-      const user = getUser();
-      const ownedIds = (user.classes || []).map(c => c.id);
-      const list = document.getElementById("catalogList");
-
-      const filtered = CLASS_CATALOG.filter(c => {
-        if (filterScope === "school" && !c.inSchool) return false;
-        if (filterScope === "extra" && c.inSchool) return false;
-        if (filterScope === "school" && filterSubject !== "All" && c.subject !== filterSubject) return false;
-        if (query && !c.name.toLowerCase().includes(query) && !c.subject.toLowerCase().includes(query)) return false;
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        list.innerHTML = `<p style="text-align:center;">No matching classes found.</p>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map(c => {
-        const added = ownedIds.includes(c.id);
-        return `
-          <div class="catalog-row">
-            <div>
-              <strong>${c.icon} ${c.name}</strong>
-              <div style="font-size:0.78rem; color:var(--muted);">${c.subject}</div>
-            </div>
-            <button class="small-btn" ${added ? "disabled style='opacity:0.5;'" : ""} onclick="addClass('${c.id}')">
-              ${added ? "Added" : "+ Add"}
-            </button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.addClass = function(classId) {
-      const user = getUser();
-      const cls = CLASS_CATALOG.find(c => c.id === classId);
-      if (!cls) return;
-      user.classes = user.classes || [];
-      if (!user.classes.some(c => c.id === classId)) {
-        user.classes.push({ ...cls, goals: [], lastFile: null });
-        saveUser(user);
-      }
-      renderCatalog();
-      renderClassesList();
-    };
-
-    document.getElementById("openAddClassBtn").onclick = () => {
-      document.getElementById("addClassModal").classList.remove("hidden");
-      renderCatalog();
-    };
-    document.getElementById("closeAddClassBtn").onclick = () => {
-      document.getElementById("addClassModal").classList.add("hidden");
-    };
-    document.getElementById("classSearchInput").addEventListener("input", renderCatalog);
-
-    document.querySelectorAll("#schoolFilterChips .chip").forEach(chip => {
-      chip.onclick = () => {
-        document.querySelectorAll("#schoolFilterChips .chip").forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        filterScope = chip.dataset.filter;
-        document.getElementById("subjectFilterChips").classList.toggle("hidden", filterScope !== "school");
-        renderCatalog();
-      };
-    });
-
-    document.querySelectorAll("#subjectFilterChips .chip").forEach(chip => {
-      chip.onclick = () => {
-        document.querySelectorAll("#subjectFilterChips .chip").forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        filterSubject = chip.dataset.subject;
-        renderCatalog();
-      };
-    });
-
-    document.getElementById("backToClassesBtn").onclick = () => showTab("classes");
-    document.getElementById("backToClassDetailBtn").onclick = () => openClassDetail(activeClassId);
-
-    document.getElementById("uploadContentInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file || !activeClassId) return;
-      const user = getUser();
-      const cls = (user.classes || []).find(c => c.id === activeClassId);
-      if (cls) {
-        cls.lastFile = file.name;
-        saveUser(user);
-        document.getElementById("uploadedFileStatus").textContent = `Uploaded: ${file.name}`;
-      }
-    });
-
-    document.getElementById("createTestMeBtn").onclick = () => {
-      alert("Test Me mode coming next! You'll choose between Instant Feedback and True Testing mode.");
-    };
-
-    function bootApp(user) {
-      document.getElementById("signupView").classList.add("hidden");
-      document.getElementById("mainApp").classList.remove("hidden");
-      document.getElementById("navBar").classList.remove("hidden");
-      renderProfile(user);
-      renderClassesList();
-    }
-
-    const existing = getUser();
-    if (existing) bootApp(existing);
-
-    document.getElementById("saveAccountBtn").onclick = () => {
-      const user = {
-        name: document.getElementById("nameInput").value.trim() || "Explorer",
-        grade: document.getElementById("gradeInput").value,
-        age: document.getElementById("ageInput").value.trim(),
-        school: document.getElementById("schoolInput").value.trim(),
-        color: selectedOwlColor,
-        bgColor: selectedBgColor,
-        energy: 0,
-        classes: []
-      };
-      saveUser(user);
-      bootApp(user);
-    };
-
-    document.getElementById("addEnergyBtn").onclick = () => {
-      const user = getUser();
-      user.energy = (user.energy || 0) + 25;
-      saveUser(user);
-      renderProfile(user);
-    };
-
-    document.getElementById("resetAccountBtn").onclick = () => {
-      if (confirm("Go back to edit/reset your account?")) {
-        localStorage.removeItem("questra_user");
-        location.reload();
-      }
-    };
-
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.onclick = () => showTab(btn.dataset.tab);
-    });
-  </script>
-</body>
-</html>
+      if (goal.type === "Study Goal") {
+        document.getElementById("pathMeta").textContent =
+          `Study Goal · ${goal.examDate ? "Exam Date: " + goal.examDate : "Exam Date not set"}`;
+        const parts = [];
+        if (goal.unitDescription) parts.push(`Unit: ${goal.unitDescription}`);
