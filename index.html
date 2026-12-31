@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Questra</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1b2234;
+      --accent: #4c8bf5;
+      --muted: #5a657d;
+    }
+
+    body.dark {
+      --bg: #0f1526;
+      --card: #18213a;
+      --text: #eef2ff;
+      --accent: #6ee7ff;
+      --muted: #9aa7c7;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    .card {
+      background-color: var(--card);
+      padding: 2rem;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 380px;
+      width: 90%;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .owl {
+      font-size: 4rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      margin: 0.25rem 0;
+      font-size: 2rem;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    button {
+      margin-top: 1rem;
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: 999px;
+      background-color: var(--accent);
+      color: #0b1020;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="owl">🦉</div>
+    <h1>Questra</h1>
+    <p>Ollie the Orbit Owl is ready for takeoff! Tier 1: Sky Quartz</p>
+    <button onclick="document.body.classList.toggle('dark')">
+      Toggle Light / Dark Mode
+    </button>
+  </div>
+</body>
+</html>
