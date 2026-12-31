@@ -891,3 +891,291 @@
           `Study Goal · ${goal.examDate ? "Exam Date: " + goal.examDate : "Exam Date not set"}`;
         const parts = [];
         if (goal.unitDescription) parts.push(`Unit: ${goal.unitDescription}`);
+        if (goal.attachedFile) parts.push(`File: ${goal.attachedFile}`);
+        document.getElementById("pathExtraInfo").textContent =
+          parts.length ? parts.join(" · ") : "No extra unit notes or file attached.";
+      } else {
+        document.getElementById("pathMeta").textContent =
+          `Learning Goal · ${goal.masteryDate ? "Date of Mastery: " + goal.masteryDate : "Mastery Date not set"}`;
+        document.getElementById("pathExtraInfo").textContent =
+          "Focused on steady topic mastery.";
+      }
+
+      document.getElementById("studyPathNodes").innerHTML = goal.lessons.map((l, i) => {
+        const offset = i % 2 === 1 ? "offset-right" : (i === 2 ? "offset-left" : "");
+        const unlocked = i === 0 || goal.lessons[i - 1].done || l.done;
+        const stateClass = l.done ? "done" : (unlocked ? "unlocked" : "");
+        return `
+          <button class="path-node ${stateClass} ${offset}" onclick="openSessionModal(${i})">
+            <span style="font-size:1.1rem;">${l.done ? "✓" : l.emoji}</span>
+            <span style="font-size:0.65rem;">${l.title}</span>
+          </button>
+        `;
+      }).join("");
+
+      showTab("path-detail");
+    };
+
+    window.openSessionModal = function(idx) {
+      activeSessionIdx = idx;
+      const user = getUser();
+      const cls = (user.classes || []).find(c => c.id === activeClassId);
+      const goal = (cls.goals || []).find(g => g.id === activeGoalId);
+      const lesson = goal.lessons[idx];
+
+      document.getElementById("sessionModalTitle").textContent = `${lesson.emoji} ${lesson.title}`;
+      document.getElementById("markSessionDoneBtn").textContent =
+        lesson.done ? "Already Completed ✓" : "Mark Session Complete (+25 Energy)";
+      document.getElementById("markSessionDoneBtn").disabled = lesson.done;
+      document.getElementById("sessionModal").classList.remove("hidden");
+    };
+
+    document.getElementById("markSessionDoneBtn").onclick = () => {
+      const user = getUser();
+      const cls = (user.classes || []).find(c => c.id === activeClassId);
+      const goal = (cls.goals || []).find(g => g.id === activeGoalId);
+      const lesson = goal.lessons[activeSessionIdx];
+      if (!lesson.done) {
+        lesson.done = true;
+        user.energy = (user.energy || 0) + 25;
+        saveUser(user);
+        renderProfile(user);
+      }
+      document.getElementById("sessionModal").classList.add("hidden");
+      openStudyPath(activeGoalId);
+    };
+
+    document.getElementById("closeSessionModalBtn").onclick = () =>
+      document.getElementById("sessionModal").classList.add("hidden");
+    document.getElementById("closeSessionCancelBtn").onclick = () =>
+      document.getElementById("sessionModal").classList.add("hidden");
+
+    // Study Goal modal controls
+    document.getElementById("createStudyGoalBtn").onclick = () => {
+      document.getElementById("studyGoalNameInput").value = "";
+      document.getElementById("examDateInput").value = "";
+      document.getElementById("studyGoalFileInput").value = "";
+      document.getElementById("unitDescInput").value = "";
+      pendingStudyFileName = null;
+      document.getElementById("studyGoalFileName").textContent = "No specific file chosen yet.";
+      document.getElementById("createStudyGoalModal").classList.remove("hidden");
+    };
+
+    document.getElementById("closeStudyGoalModalBtn").onclick = () =>
+      document.getElementById("createStudyGoalModal").classList.add("hidden");
+
+    document.getElementById("studyGoalFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      pendingStudyFileName = file ? file.name : null;
+      document.getElementById("studyGoalFileName").textContent =
+        pendingStudyFileName ? `Selected: ${pendingStudyFileName}` : "No specific file chosen yet.";
+    });
+
+    document.getElementById("confirmStudyGoalBtn").onclick = () => {
+      const name = document.getElementById("studyGoalNameInput").value.trim() || "Study Goal";
+      const examDate = document.getElementById("examDateInput").value;
+      const unitDescription = document.getElementById("unitDescInput").value.trim();
+      const user = getUser();
+      const cls = (user.classes || []).find(c => c.id === activeClassId);
+      if (!cls) return;
+
+      cls.goals = cls.goals || [];
+      cls.goals.push({
+        id: "goal-" + Date.now(),
+        name,
+        type: "Study Goal",
+        icon: "🎯",
+        examDate,
+        unitDescription,
+        attachedFile: pendingStudyFileName,
+        lessons: [
+          { title: "Pre-Quiz", emoji: "🔎", done: false },
+          { title: "Lesson 1", emoji: "📘", done: false },
+          { title: "Lesson 2", emoji: "🧩", done: false },
+          { title: "Mock Exam", emoji: "🏆", done: false }
+        ]
+      });
+      saveUser(user);
+      document.getElementById("createStudyGoalModal").classList.add("hidden");
+      openClassDetail(activeClassId);
+      renderClassesList();
+    };
+
+    // Learning Goal modal controls
+    document.getElementById("createLearningGoalBtn").onclick = () => {
+      document.getElementById("learningGoalNameInput").value = "";
+      document.getElementById("masteryDateInput").value = "";
+      document.getElementById("createLearningGoalModal").classList.remove("hidden");
+    };
+
+    document.getElementById("closeLearningGoalModalBtn").onclick = () =>
+      document.getElementById("createLearningGoalModal").classList.add("hidden");
+
+    document.getElementById("confirmLearningGoalBtn").onclick = () => {
+      const name = document.getElementById("learningGoalNameInput").value.trim() || "Learning Goal";
+      const masteryDate = document.getElementById("masteryDateInput").value;
+      const user = getUser();
+      const cls = (user.classes || []).find(c => c.id === activeClassId);
+      if (!cls) return;
+
+      cls.goals = cls.goals || [];
+      cls.goals.push({
+        id: "goal-" + Date.now(),
+        name,
+        type: "Learning Goal",
+        icon: "🌱",
+        masteryDate,
+        lessons: [
+          { title: "Foundations", emoji: "🌱", done: false },
+          { title: "Practice 1", emoji: "📘", done: false },
+          { title: "Practice 2", emoji: "🧩", done: false },
+          { title: "Mastery Check", emoji: "🌟", done: false }
+        ]
+      });
+      saveUser(user);
+      document.getElementById("createLearningGoalModal").classList.add("hidden");
+      openClassDetail(activeClassId);
+      renderClassesList();
+    };
+
+    function renderCatalog() {
+      const query = document.getElementById("classSearchInput").value.trim().toLowerCase();
+      const user = getUser();
+      const ownedIds = (user.classes || []).map(c => c.id);
+      const list = document.getElementById("catalogList");
+
+      const filtered = CLASS_CATALOG.filter(c => {
+        if (filterScope === "school" && !c.inSchool) return false;
+        if (filterScope === "extra" && c.inSchool) return false;
+        if (filterScope === "school" && filterSubject !== "All" && c.subject !== filterSubject) return false;
+        if (query && !c.name.toLowerCase().includes(query) && !c.subject.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p style="text-align:center;">No matching classes found.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => {
+        const added = ownedIds.includes(c.id);
+        return `
+          <div class="catalog-row">
+            <div>
+              <strong>${c.icon} ${c.name}</strong>
+              <div style="font-size:0.78rem; color:var(--muted);">${c.subject}</div>
+            </div>
+            <button class="small-btn" ${added ? "disabled style='opacity:0.5;'" : ""} onclick="addClass('${c.id}')">
+              ${added ? "Added" : "+ Add"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.addClass = function(classId) {
+      const user = getUser();
+      const cls = CLASS_CATALOG.find(c => c.id === classId);
+      if (!cls) return;
+      user.classes = user.classes || [];
+      if (!user.classes.some(c => c.id === classId)) {
+        user.classes.push({ ...cls, goals: [], lastFile: null });
+        saveUser(user);
+      }
+      renderCatalog();
+      renderClassesList();
+    };
+
+    document.getElementById("openAddClassBtn").onclick = () => {
+      document.getElementById("addClassModal").classList.remove("hidden");
+      renderCatalog();
+    };
+    document.getElementById("closeAddClassBtn").onclick = () => {
+      document.getElementById("addClassModal").classList.add("hidden");
+    };
+    document.getElementById("classSearchInput").addEventListener("input", renderCatalog);
+
+    document.querySelectorAll("#schoolFilterChips .chip").forEach(chip => {
+      chip.onclick = () => {
+        document.querySelectorAll("#schoolFilterChips .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        filterScope = chip.dataset.filter;
+        document.getElementById("subjectFilterChips").classList.toggle("hidden", filterScope !== "school");
+        renderCatalog();
+      };
+    });
+
+    document.querySelectorAll("#subjectFilterChips .chip").forEach(chip => {
+      chip.onclick = () => {
+        document.querySelectorAll("#subjectFilterChips .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        filterSubject = chip.dataset.subject;
+        renderCatalog();
+      };
+    });
+
+    document.getElementById("backToClassesBtn").onclick = () => showTab("classes");
+    document.getElementById("backToClassDetailBtn").onclick = () => openClassDetail(activeClassId);
+
+    document.getElementById("uploadContentInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file || !activeClassId) return;
+      const user = getUser();
+      const cls = (user.classes || []).find(c => c.id === activeClassId);
+      if (cls) {
+        cls.lastFile = file.name;
+        saveUser(user);
+        document.getElementById("uploadedFileStatus").textContent = `Last class file: ${file.name}`;
+      }
+    });
+
+    document.getElementById("createTestMeBtn").onclick = () => {
+      alert("Test Me mode coming next! You'll choose between Instant Feedback and True Testing mode.");
+    };
+
+    function bootApp(user) {
+      document.getElementById("signupView").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      document.getElementById("navBar").classList.remove("hidden");
+      renderProfile(user);
+      renderClassesList();
+    }
+
+    const existing = getUser();
+    if (existing) bootApp(existing);
+
+    document.getElementById("saveAccountBtn").onclick = () => {
+      const user = {
+        name: document.getElementById("nameInput").value.trim() || "Explorer",
+        grade: document.getElementById("gradeInput").value,
+        age: document.getElementById("ageInput").value.trim(),
+        school: document.getElementById("schoolInput").value.trim(),
+        color: selectedOwlColor,
+        bgColor: selectedBgColor,
+        energy: 0,
+        classes: []
+      };
+      saveUser(user);
+      bootApp(user);
+    };
+
+    document.getElementById("addEnergyBtn").onclick = () => {
+      const user = getUser();
+      user.energy = (user.energy || 0) + 25;
+      saveUser(user);
+      renderProfile(user);
+    };
+
+    document.getElementById("resetAccountBtn").onclick = () => {
+      if (confirm("Go back to edit/reset your account?")) {
+        localStorage.removeItem("questra_user");
+        location.reload();
+      }
+    };
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => showTab(btn.dataset.tab);
+    });
+  </script>
+</body>
+</html>
