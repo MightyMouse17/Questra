@@ -116,17 +116,25 @@
     }
 
     .avatar-circle {
-      width: 78px;
-      height: 78px;
+      width: 84px;
+      height: 84px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 2.5rem;
       margin: 0 auto 12px;
-      background: var(--owl-color);
-      box-shadow: 0 0 0 4px var(--card), 0 0 0 6px var(--owl-color);
-      transition: background 0.2s, box-shadow 0.2s;
+      background: var(--accent-soft);
+      border: 2px solid var(--border);
+    }
+
+    .owl-svg {
+      width: 62px;
+      height: 62px;
+      transition: fill 0.2s;
+    }
+
+    .owl-body {
+      fill: var(--owl-color);
     }
 
     .color-row {
@@ -273,7 +281,17 @@
 
     <!-- ONBOARDING / CREATE ACCOUNT -->
     <section id="signupView" class="card">
-      <div class="avatar-circle" id="signupAvatar">🦉</div>
+      <div class="avatar-circle" id="signupAvatar">
+        <svg class="owl-svg" viewBox="0 0 64 64" aria-label="Ollie the Orbit Owl">
+          <path class="owl-body" d="M16 14 L23 22 Q32 19 41 22 L48 14 L46 28 Q50 35 48 44 Q45 54 32 54 Q19 54 16 44 Q14 35 18 28 Z" />
+          <ellipse cx="32" cy="43" rx="10" ry="8" fill="#ffffff" opacity="0.85" />
+          <circle cx="25" cy="31" r="6" fill="#ffffff" />
+          <circle cx="39" cy="31" r="6" fill="#ffffff" />
+          <circle cx="25" cy="31" r="2.8" fill="#1b2234" />
+          <circle cx="39" cy="31" r="2.8" fill="#1b2234" />
+          <polygon points="32,34 28,39 36,39" fill="#f59e0b" />
+        </svg>
+      </div>
       <h2 style="text-align:center;">Meet Ollie the Orbit Owl</h2>
       <p style="text-align:center;">Pick your avatar color and set up your Questra account to start earning Energy.</p>
 
@@ -308,7 +326,17 @@
       <!-- PERSONAL INFO TAB -->
       <section id="tab-profile">
         <div class="card" style="text-align:center;">
-          <div class="avatar-circle" id="profileAvatar">🦉</div>
+          <div class="avatar-circle" id="profileAvatar">
+            <svg class="owl-svg" viewBox="0 0 64 64" aria-label="Ollie the Orbit Owl">
+              <path class="owl-body" d="M16 14 L23 22 Q32 19 41 22 L48 14 L46 28 Q50 35 48 44 Q45 54 32 54 Q19 54 16 44 Q14 35 18 28 Z" />
+              <ellipse cx="32" cy="43" rx="10" ry="8" fill="#ffffff" opacity="0.85" />
+              <circle cx="25" cy="31" r="6" fill="#ffffff" />
+              <circle cx="39" cy="31" r="6" fill="#ffffff" />
+              <circle cx="25" cy="31" r="2.8" fill="#1b2234" />
+              <circle cx="39" cy="31" r="2.8" fill="#1b2234" />
+              <polygon points="32,34 28,39 36,39" fill="#f59e0b" />
+            </svg>
+          </div>
           <h2 id="profileName">Student</h2>
           <p id="profileMeta">Grade · School</p>
           <div class="tier-badge" id="tierBadge">Tier 1: Sky Quartz</div>
@@ -395,7 +423,6 @@
       colorPicker.appendChild(btn);
     });
 
-    // Theme toggle
     const themeBtn = document.getElementById("themeBtn");
     function applyTheme(dark) {
       document.body.classList.toggle("dark", dark);
@@ -440,13 +467,11 @@
       }
     }
 
-    // Load saved account
     const saved = localStorage.getItem("questra_user");
     if (saved) {
       renderApp(JSON.parse(saved));
     }
 
-    // Save new account
     document.getElementById("saveAccountBtn").onclick = () => {
       const name = document.getElementById("nameInput").value.trim() || "Explorer";
       const grade = document.getElementById("gradeInput").value;
@@ -457,7 +482,6 @@
       renderApp(user);
     };
 
-    // Test energy button
     document.getElementById("addEnergyBtn").onclick = () => {
       const user = JSON.parse(localStorage.getItem("questra_user"));
       user.energy = (user.energy || 0) + 25;
@@ -465,7 +489,6 @@
       renderApp(user);
     };
 
-    // Reset / edit account
     document.getElementById("resetAccountBtn").onclick = () => {
       if (confirm("Go back to edit/reset your account?")) {
         localStorage.removeItem("questra_user");
@@ -473,7 +496,6 @@
       }
     };
 
-    // Bottom tab navigation
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
