@@ -222,8 +222,7 @@
     .stat-box strong { display: block; font-size: 1.05rem; }
     .stat-box span { font-size: 0.78rem; color: var(--muted); }
 
-    /* CLASSES & MODAL */
-    .class-item {
+    .class-item, .goal-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -236,7 +235,7 @@
       transition: transform 0.12s, border-color 0.15s;
     }
 
-    .class-item:hover {
+    .class-item:hover, .goal-item:hover {
       border-color: var(--accent);
       transform: translateY(-1px);
     }
@@ -256,6 +255,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .chip-row {
@@ -332,30 +332,31 @@
       cursor: pointer;
     }
 
-    /* DUOLINGO-STYLE PATH */
     .path-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 14px;
-      padding: 12px 0;
+      padding: 16px 0;
     }
 
     .path-node {
-      width: 68px;
-      height: 68px;
+      width: 78px;
+      height: 78px;
       border-radius: 50%;
       border: 4px solid var(--border);
       background: var(--accent-soft);
       color: var(--text);
       font-weight: 800;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 2px;
       cursor: pointer;
       box-shadow: 0 6px 0 var(--border);
+      text-align: center;
     }
 
     .path-node.unlocked {
@@ -363,6 +364,13 @@
       color: #0b1020;
       border-color: var(--accent);
       box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .path-node.done {
+      background: #22c55e;
+      border-color: #16a34a;
+      color: #0b1020;
+      box-shadow: 0 6px 0 rgba(22, 163, 74, 0.35);
     }
 
     .path-node.offset-left { transform: translateX(-34px); }
@@ -537,7 +545,7 @@
             <h2 style="margin:0;">My Classes</h2>
             <button class="small-btn" id="openAddClassBtn">+ Add Class</button>
           </div>
-          <p>Tap any class to open its page, upload notes, and start a Study Goal.</p>
+          <p>Tap any class to open its page, upload notes, and create a named Study Path.</p>
           <div id="myClassesList"></div>
         </div>
       </section>
@@ -567,8 +575,24 @@
         </div>
 
         <div class="card">
-          <h3>Active Study Path</h3>
-          <p id="studyPathDesc">Tap a lesson circle to earn Energy and practice with Ollie!</p>
+          <h3>My Study Paths</h3>
+          <p id="goalsEmptyMsg">No study paths yet. Tap <strong>🎯 Study Goal</strong> or <strong>🌱 Learning Goal</strong> above to create and name one for an upcoming test or topic!</p>
+          <div id="classGoalsList"></div>
+        </div>
+      </section>
+
+      <!-- SPECIFIC STUDY PATH VIEW -->
+      <section id="tab-path-detail" class="hidden">
+        <button class="icon-btn" id="backToClassDetailBtn" style="margin-bottom:12px;">← Back to Class</button>
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="class-icon" id="pathIcon">🎯</div>
+            <div>
+              <h2 id="pathTitle" style="margin:0;">Study Path</h2>
+              <p id="pathMeta" style="margin:0; font-size:0.85rem;">Study Goal</p>
+            </div>
+          </div>
+          <p style="margin-top:10px; font-size:0.85rem;">Tap any session below to preview it. Energy is only earned once you complete a session.</p>
           <div class="path-wrap" id="studyPathNodes"></div>
         </div>
       </section>
@@ -608,6 +632,45 @@
       </div>
 
       <div class="catalog-list" id="catalogList"></div>
+    </div>
+  </div>
+
+  <!-- CREATE GOAL MODAL -->
+  <div class="modal-backdrop hidden" id="createGoalModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="createGoalModalTitle" style="margin:0;">Create Study Path</h3>
+        <button class="icon-btn" id="closeCreateGoalBtn">✕</button>
+      </div>
+      <label for="goalNameInput">Name this Study Path</label>
+      <input id="goalNameInput" type="text" placeholder="e.g., Unit 3 Cell Biology Test" />
+
+      <label for="goalIconSelect">Pick a Visual Theme</label>
+      <select id="goalIconSelect">
+        <option value="🎯">🎯 Target / Exam Prep</option>
+        <option value="🚀">🚀 Rocket / Deep Dive</option>
+        <option value="🧪">🧪 Lab / Experiment</option>
+        <option value="📚">📚 Book / Reading</option>
+        <option value="🌟">🌟 Star / Review</option>
+        <option value="🧠">🧠 Brain / Mastery</option>
+      </select>
+
+      <button class="primary-btn" id="confirmCreateGoalBtn">Create Study Path</button>
+    </div>
+  </div>
+
+  <!-- SESSION PREVIEW MODAL -->
+  <div class="modal-backdrop hidden" id="sessionModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="sessionModalTitle" style="margin:0;">Session</h3>
+        <button class="icon-btn" id="closeSessionModalBtn">✕</button>
+      </div>
+      <p id="sessionModalDesc" style="margin-top:10px;">
+        Actual AI quizzes, flashcards, hints, and practice questions will launch right inside this screen in Phase 4!
+      </p>
+      <button class="primary-btn" id="markSessionDoneBtn">Mark Session Complete (+25 Energy)</button>
+      <button class="secondary-btn" id="closeSessionCancelBtn">Close Without Completing</button>
     </div>
   </div>
 
@@ -651,6 +714,9 @@
     let filterScope = "school";
     let filterSubject = "All";
     let activeClassId = null;
+    let activeGoalId = null;
+    let pendingGoalType = "Study Goal";
+    let activeSessionIdx = null;
 
     document.getElementById("owlColorPicker").addEventListener("input", (e) => {
       selectedOwlColor = e.target.value;
@@ -724,7 +790,7 @@
             <div class="class-icon">${c.icon}</div>
             <div>
               <strong>${c.name}</strong>
-              <div style="font-size:0.8rem; color:var(--muted);">${c.subject} · ${c.inSchool ? "For School" : "For Fun"}</div>
+              <div style="font-size:0.8rem; color:var(--muted);">${c.subject} · ${(c.goals || []).length} study path(s)</div>
             </div>
           </div>
           <span>›</span>
@@ -733,11 +799,12 @@
     }
 
     function showTab(tabId) {
-      ["profile", "classes", "class-detail", "schedule"].forEach(id => {
+      ["profile", "classes", "class-detail", "path-detail", "schedule"].forEach(id => {
         document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tabId);
       });
       document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === tabId || (tabId === "class-detail" && b.dataset.tab === "classes"));
+        const isClassesTab = tabId === "class-detail" || tabId === "path-detail";
+        b.classList.toggle("active", b.dataset.tab === tabId || (isClassesTab && b.dataset.tab === "classes"));
       });
     }
 
@@ -754,47 +821,122 @@
       document.getElementById("uploadedFileStatus").textContent =
         cls.lastFile ? `Last uploaded: ${cls.lastFile}` : "No files uploaded yet.";
 
-      const lessons = cls.lessons || [
-        { title: "Pre-Quiz", done: false },
-        { title: "Lesson 1", done: false },
-        { title: "Lesson 2", done: false },
-        { title: "Mock Exam", done: false }
-      ];
-      const nodes = document.getElementById("studyPathNodes");
-      nodes.innerHTML = lessons.map((l, i) => {
-        const offset = i % 2 === 1 ? "offset-right" : (i === 2 ? "offset-left" : "");
-        const unlocked = i === 0 || lessons[i - 1].done || l.done;
+      const goals = cls.goals || [];
+      document.getElementById("goalsEmptyMsg").classList.toggle("hidden", goals.length > 0);
+      document.getElementById("classGoalsList").innerHTML = goals.map(g => {
+        const doneCount = g.lessons.filter(l => l.done).length;
         return `
-          <button class="path-node ${unlocked ? "unlocked" : ""} ${offset}" onclick="completeLesson(${i})">
-            <span>${l.done ? "✓" : (i + 1)}</span>
-            <span style="font-size:0.65rem;">${l.title}</span>
-          </button>
+          <div class="goal-item" onclick="openStudyPath('${g.id}')">
+            <div class="class-left">
+              <div class="class-icon">${g.icon}</div>
+              <div>
+                <strong>${g.name}</strong>
+                <div style="font-size:0.8rem; color:var(--muted);">${g.type} · ${doneCount}/${g.lessons.length} sessions done</div>
+              </div>
+            </div>
+            <span>›</span>
+          </div>
         `;
       }).join("");
 
       showTab("class-detail");
     };
 
-    window.completeLesson = function(idx) {
+    window.openStudyPath = function(goalId) {
+      activeGoalId = goalId;
       const user = getUser();
       const cls = (user.classes || []).find(c => c.id === activeClassId);
-      if (!cls) return;
-      if (!cls.lessons) {
-        cls.lessons = [
-          { title: "Pre-Quiz", done: false },
-          { title: "Lesson 1", done: false },
-          { title: "Lesson 2", done: false },
-          { title: "Mock Exam", done: false }
-        ];
-      }
-      if (!cls.lessons[idx].done) {
-        cls.lessons[idx].done = true;
+      const goal = (cls.goals || []).find(g => g.id === goalId);
+      if (!goal) return;
+
+      document.getElementById("pathIcon").textContent = goal.icon;
+      document.getElementById("pathTitle").textContent = goal.name;
+      document.getElementById("pathMeta").textContent = `${goal.type} · ${cls.name}`;
+
+      document.getElementById("studyPathNodes").innerHTML = goal.lessons.map((l, i) => {
+        const offset = i % 2 === 1 ? "offset-right" : (i === 2 ? "offset-left" : "");
+        const unlocked = i === 0 || goal.lessons[i - 1].done || l.done;
+        const stateClass = l.done ? "done" : (unlocked ? "unlocked" : "");
+        return `
+          <button class="path-node ${stateClass} ${offset}" onclick="openSessionModal(${i})">
+            <span style="font-size:1.1rem;">${l.done ? "✓" : l.emoji}</span>
+            <span style="font-size:0.65rem;">${l.title}</span>
+          </button>
+        `;
+      }).join("");
+
+      showTab("path-detail");
+    };
+
+    window.openSessionModal = function(idx) {
+      activeSessionIdx = idx;
+      const user = getUser();
+      const cls = (user.classes || []).find(c => c.id === activeClassId);
+      const goal = (cls.goals || []).find(g => g.id === activeGoalId);
+      const lesson = goal.lessons[idx];
+
+      document.getElementById("sessionModalTitle").textContent = `${lesson.emoji} ${lesson.title}`;
+      document.getElementById("markSessionDoneBtn").textContent =
+        lesson.done ? "Already Completed ✓" : "Mark Session Complete (+25 Energy)";
+      document.getElementById("markSessionDoneBtn").disabled = lesson.done;
+      document.getElementById("sessionModal").classList.remove("hidden");
+    };
+
+    document.getElementById("markSessionDoneBtn").onclick = () => {
+      const user = getUser();
+      const cls = (user.classes || []).find(c => c.id === activeClassId);
+      const goal = (cls.goals || []).find(g => g.id === activeGoalId);
+      const lesson = goal.lessons[activeSessionIdx];
+      if (!lesson.done) {
+        lesson.done = true;
         user.energy = (user.energy || 0) + 25;
         saveUser(user);
         renderProfile(user);
-        alert(`Ollie says great job! You finished "${cls.lessons[idx].title}" and earned +25 Energy!`);
       }
+      document.getElementById("sessionModal").classList.add("hidden");
+      openStudyPath(activeGoalId);
+    };
+
+    document.getElementById("closeSessionModalBtn").onclick = () =>
+      document.getElementById("sessionModal").classList.add("hidden");
+    document.getElementById("closeSessionCancelBtn").onclick = () =>
+      document.getElementById("sessionModal").classList.add("hidden");
+
+    function openCreateGoalModal(type) {
+      pendingGoalType = type;
+      document.getElementById("createGoalModalTitle").textContent = `New ${type}`;
+      document.getElementById("goalNameInput").value = "";
+      document.getElementById("createGoalModal").classList.remove("hidden");
+    }
+
+    document.getElementById("createStudyGoalBtn").onclick = () => openCreateGoalModal("Study Goal");
+    document.getElementById("createLearningGoalBtn").onclick = () => openCreateGoalModal("Learning Goal");
+    document.getElementById("closeCreateGoalBtn").onclick = () =>
+      document.getElementById("createGoalModal").classList.add("hidden");
+
+    document.getElementById("confirmCreateGoalBtn").onclick = () => {
+      const name = document.getElementById("goalNameInput").value.trim() || `${pendingGoalType}`;
+      const icon = document.getElementById("goalIconSelect").value;
+      const user = getUser();
+      const cls = (user.classes || []).find(c => c.id === activeClassId);
+      if (!cls) return;
+      cls.goals = cls.goals || [];
+      cls.goals.push({
+        id: "goal-" + Date.now(),
+        name,
+        type: pendingGoalType,
+        icon,
+        lessons: [
+          { title: "Pre-Quiz", emoji: "🔎", done: false },
+          { title: "Lesson 1", emoji: "📘", done: false },
+          { title: "Lesson 2", emoji: "🧩", done: false },
+          { title: "Mock Exam", emoji: "🏆", done: false }
+        ]
+      });
+      saveUser(user);
+      document.getElementById("createGoalModal").classList.add("hidden");
       openClassDetail(activeClassId);
+      renderClassesList();
     };
 
     function renderCatalog() {
@@ -838,7 +980,7 @@
       if (!cls) return;
       user.classes = user.classes || [];
       if (!user.classes.some(c => c.id === classId)) {
-        user.classes.push({ ...cls, lessons: null, lastFile: null });
+        user.classes.push({ ...cls, goals: [], lastFile: null });
         saveUser(user);
       }
       renderCatalog();
@@ -874,6 +1016,7 @@
     });
 
     document.getElementById("backToClassesBtn").onclick = () => showTab("classes");
+    document.getElementById("backToClassDetailBtn").onclick = () => openClassDetail(activeClassId);
 
     document.getElementById("uploadContentInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
@@ -887,12 +1030,6 @@
       }
     });
 
-    document.getElementById("createStudyGoalBtn").onclick = () => {
-      alert("Study Goal setup coming next! Ollie will ask about your test date, topics, and question types to build your custom path.");
-    };
-    document.getElementById("createLearningGoalBtn").onclick = () => {
-      alert("Learning Goal setup coming next! Perfect for self-paced topics like mastering Italian.");
-    };
     document.getElementById("createTestMeBtn").onclick = () => {
       alert("Test Me mode coming next! You'll choose between Instant Feedback and True Testing mode.");
     };
