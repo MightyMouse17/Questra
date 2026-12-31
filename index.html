@@ -27,9 +27,7 @@
       --accent-soft: #1a2a47;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -46,7 +44,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 16px 16px 88px;
+      padding: 16px 16px 96px;
     }
 
     .topbar {
@@ -64,11 +62,7 @@
       font-weight: 800;
     }
 
-    .logo-owl {
-      width: 30px;
-      height: 30px;
-      flex-shrink: 0;
-    }
+    .logo-owl { width: 30px; height: 30px; flex-shrink: 0; }
 
     .icon-btn {
       background: var(--card);
@@ -90,20 +84,10 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
-    h1, h2, h3 {
-      margin: 0 0 8px;
-    }
-
-    p {
-      margin: 0 0 12px;
-      color: var(--muted);
-      line-height: 1.45;
-      font-size: 0.95rem;
-    }
+    h1, h2, h3 { margin: 0 0 8px; }
+    p { margin: 0 0 12px; color: var(--muted); line-height: 1.45; font-size: 0.95rem; }
 
     label {
       display: block;
@@ -114,7 +98,8 @@
 
     input[type="text"],
     input[type="number"],
-    select {
+    select,
+    textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
@@ -122,6 +107,7 @@
       background: var(--bg);
       color: var(--text);
       font-size: 0.95rem;
+      font-family: inherit;
     }
 
     .avatar-circle {
@@ -134,18 +120,10 @@
       margin: 0 auto 12px;
       background: var(--owl-bg);
       border: 2px solid var(--border);
-      transition: background 0.15s;
     }
 
-    .owl-svg {
-      width: 64px;
-      height: 64px;
-    }
-
-    .owl-body {
-      fill: var(--owl-color);
-      transition: fill 0.15s;
-    }
+    .owl-svg { width: 64px; height: 64px; }
+    .owl-body { fill: var(--owl-color); transition: fill 0.15s; }
 
     .color-controls {
       display: flex;
@@ -176,14 +154,14 @@
 
     .primary-btn {
       width: 100%;
-      margin-top: 16px;
+      margin-top: 12px;
       padding: 12px;
       border: none;
       border-radius: 14px;
       background: var(--accent);
       color: #0b1020;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.95rem;
       cursor: pointer;
     }
 
@@ -241,14 +219,171 @@
       text-align: center;
     }
 
-    .stat-box strong {
-      display: block;
-      font-size: 1.05rem;
+    .stat-box strong { display: block; font-size: 1.05rem; }
+    .stat-box span { font-size: 0.78rem; color: var(--muted); }
+
+    /* CLASSES & MODAL */
+    .class-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
     }
 
-    .stat-box span {
-      font-size: 0.78rem;
-      color: var(--muted);
+    .class-item:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .class-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .class-icon {
+      font-size: 1.6rem;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #0b1020;
+      border-color: var(--accent);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 25, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .catalog-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .catalog-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .small-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #0b1020;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* DUOLINGO-STYLE PATH */
+    .path-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0;
+    }
+
+    .path-node {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--border);
+    }
+
+    .path-node.unlocked {
+      background: var(--accent);
+      color: #0b1020;
+      border-color: var(--accent);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .path-node.offset-left { transform: translateX(-34px); }
+    .path-node.offset-right { transform: translateX(34px); }
+
+    .create-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mode-btn {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
     }
 
     .nav-bar {
@@ -308,7 +443,7 @@
 
     <!-- ONBOARDING / CREATE ACCOUNT -->
     <section id="signupView" class="card">
-      <div class="avatar-circle" id="signupAvatar">
+      <div class="avatar-circle">
         <svg class="owl-svg" viewBox="0 0 64 64" aria-label="Ollie the Orbit Owl">
           <path class="owl-body" d="M16 14 L23 22 Q32 19 41 22 L48 14 L46 28 Q50 35 48 44 Q45 54 32 54 Q19 54 16 44 Q14 35 18 28 Z" />
           <ellipse cx="32" cy="43" rx="10" ry="8" fill="#ffffff" opacity="0.85" />
@@ -325,11 +460,11 @@
       <div class="color-controls">
         <div class="custom-color-wrap">
           <span>Owl:</span>
-          <input type="color" id="owlColorPicker" value="#1e3a8a" aria-label="Pick Ollie's color" />
+          <input type="color" id="owlColorPicker" value="#1e3a8a" />
         </div>
         <div class="custom-color-wrap">
           <span>Background:</span>
-          <input type="color" id="bgColorPicker" value="#e0ecff" aria-label="Pick avatar background color" />
+          <input type="color" id="bgColorPicker" value="#e0ecff" />
         </div>
       </div>
 
@@ -359,10 +494,10 @@
 
     <!-- MAIN APP VIEWS -->
     <div id="mainApp" class="hidden">
-      <!-- PERSONAL INFO TAB -->
+      <!-- PROFILE TAB -->
       <section id="tab-profile">
         <div class="card" style="text-align:center;">
-          <div class="avatar-circle" id="profileAvatar">
+          <div class="avatar-circle">
             <svg class="owl-svg" viewBox="0 0 64 64" aria-label="Ollie the Orbit Owl">
               <path class="owl-body" d="M16 14 L23 22 Q32 19 41 22 L48 14 L46 28 Q50 35 48 44 Q45 54 32 54 Q19 54 16 44 Q14 35 18 28 Z" />
               <ellipse cx="32" cy="43" rx="10" ry="8" fill="#ffffff" opacity="0.85" />
@@ -387,16 +522,10 @@
         <div class="card">
           <h3>Your Statistics</h3>
           <div class="stats-grid">
-            <div class="stat-box">
-              <strong>—</strong>
-              <span>Top Subject</span>
-            </div>
-            <div class="stat-box">
-              <strong>—</strong>
-              <span>Needs Work</span>
-            </div>
+            <div class="stat-box"><strong>—</strong><span>Top Subject</span></div>
+            <div class="stat-box"><strong>—</strong><span>Needs Work</span></div>
           </div>
-          <p style="margin-top:12px;">Career paths, Friends, Friend Groups, and Leaderboards will plug right into this page in Phase 4!</p>
+          <p style="margin-top:12px;">Friends, Friend Groups, Leaderboards, and Career Paths will plug in here in Phase 4!</p>
           <button class="secondary-btn" id="resetAccountBtn">Edit / Reset Account</button>
         </div>
       </section>
@@ -404,9 +533,43 @@
       <!-- CLASSES TAB -->
       <section id="tab-classes" class="hidden">
         <div class="card">
-          <h2>My Classes</h2>
-          <p>This is where your classes will live. In Phase 3, we'll add the <strong>+ Add Class</strong> popup, search filters, and Duolingo-style Study Goal lesson circles!</p>
-          <button class="primary-btn" onclick="alert('Phase 3 is up next—we will build the Add Class search box right here!')">+ Add Class (Coming in Phase 3)</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h2 style="margin:0;">My Classes</h2>
+            <button class="small-btn" id="openAddClassBtn">+ Add Class</button>
+          </div>
+          <p>Tap any class to open its page, upload notes, and start a Study Goal.</p>
+          <div id="myClassesList"></div>
+        </div>
+      </section>
+
+      <!-- SPECIFIC CLASS DETAIL PAGE -->
+      <section id="tab-class-detail" class="hidden">
+        <button class="icon-btn" id="backToClassesBtn" style="margin-bottom:12px;">← Back to Classes</button>
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+            <div class="class-icon" id="detailIcon">📘</div>
+            <div>
+              <h2 id="detailName" style="margin:0;">Class Name</h2>
+              <p id="detailMeta" style="margin:0; font-size:0.85rem;">Subject · In School</p>
+            </div>
+          </div>
+
+          <label for="uploadContentInput">Upload Study Content (Notes, PDFs, Images, or Docs)</label>
+          <input type="file" id="uploadContentInput" accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx,.ppt,.pptx" />
+          <p id="uploadedFileStatus" style="margin-top:6px; font-size:0.82rem;">No files uploaded yet.</p>
+
+          <h3 style="margin-top:14px;">Create</h3>
+          <div class="create-grid">
+            <button class="mode-btn" id="createStudyGoalBtn">🎯 Study Goal</button>
+            <button class="mode-btn" id="createLearningGoalBtn">🌱 Learning Goal</button>
+            <button class="mode-btn" id="createTestMeBtn">📝 Test Me</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Active Study Path</h3>
+          <p id="studyPathDesc">Tap a lesson circle to earn Energy and practice with Ollie!</p>
+          <div class="path-wrap" id="studyPathNodes"></div>
         </div>
       </section>
 
@@ -417,6 +580,34 @@
           <p>Your school-specific course planner and College / Career Chat will live here once we connect AI in Phase 4.</p>
         </div>
       </section>
+    </div>
+  </div>
+
+  <!-- ADD CLASS MODAL -->
+  <div class="modal-backdrop hidden" id="addClassModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Add a Class</h3>
+        <button class="icon-btn" id="closeAddClassBtn">✕</button>
+      </div>
+      <label for="classSearchInput">Search Classes</label>
+      <input id="classSearchInput" type="text" placeholder="Type a class (e.g., AP Biology, Italian)..." />
+
+      <div class="chip-row" id="schoolFilterChips">
+        <button class="chip active" data-filter="school">In My School</button>
+        <button class="chip" data-filter="extra">Not in My School</button>
+      </div>
+
+      <div class="chip-row" id="subjectFilterChips">
+        <button class="chip active" data-subject="All">All Subjects</button>
+        <button class="chip" data-subject="Science">Science</button>
+        <button class="chip" data-subject="Math">Math</button>
+        <button class="chip" data-subject="History">History</button>
+        <button class="chip" data-subject="English">English</button>
+        <button class="chip" data-subject="Language">Language</button>
+      </div>
+
+      <div class="catalog-list" id="catalogList"></div>
     </div>
   </div>
 
@@ -431,28 +622,42 @@
 
   <script>
     const TIERS = [
-      { name: "Sky Quartz", min: 0, color: "#7dd3fc" },
-      { name: "Moonstone", min: 100, color: "#cbd5e1" },
-      { name: "Peridot Orbit", min: 250, color: "#4ade80" },
-      { name: "Sun Amber", min: 450, color: "#fbbf24" },
-      { name: "Nebula Amethyst", min: 700, color: "#a78bfa" },
-      { name: "Comet Sapphire", min: 1000, color: "#3b82f6" },
-      { name: "Solar Gold", min: 1400, color: "#facc15" },
-      { name: "Starlight Diamond", min: 2000, color: "#67e8f9" }
+      { name: "Sky Quartz", min: 0 },
+      { name: "Moonstone", min: 100 },
+      { name: "Peridot Orbit", min: 250 },
+      { name: "Sun Amber", min: 450 },
+      { name: "Nebula Amethyst", min: 700 },
+      { name: "Comet Sapphire", min: 1000 },
+      { name: "Solar Gold", min: 1400 },
+      { name: "Starlight Diamond", min: 2000 }
+    ];
+
+    const CLASS_CATALOG = [
+      { id: "ap-bio", name: "AP Biology", subject: "Science", icon: "🧬", inSchool: true },
+      { id: "reg-bio", name: "Biology (Regents)", subject: "Science", icon: "🔬", inSchool: true },
+      { id: "ap-chem", name: "AP Chemistry", subject: "Science", icon: "⚗️", inSchool: true },
+      { id: "alg2", name: "Algebra II", subject: "Math", icon: "📐", inSchool: true },
+      { id: "ap-calc", name: "AP Calculus AB", subject: "Math", icon: "∫", inSchool: true },
+      { id: "apush", name: "AP US History", subject: "History", icon: "🏛️", inSchool: true },
+      { id: "ap-lang", name: "AP English Language", subject: "English", icon: "📖", inSchool: true },
+      { id: "span2", name: "Spanish II", subject: "Language", icon: "🗣️", inSchool: true },
+      { id: "italian", name: "Italian (Self-Paced)", subject: "Language", icon: "🇮🇹", inSchool: false },
+      { id: "sat-prep", name: "SAT Prep", subject: "Math", icon: "🎯", inSchool: false },
+      { id: "astro", name: "Astronomy", subject: "Science", icon: "🪐", inSchool: false }
     ];
 
     let selectedOwlColor = "#1e3a8a";
     let selectedBgColor = "#e0ecff";
+    let filterScope = "school";
+    let filterSubject = "All";
+    let activeClassId = null;
 
-    const owlColorPicker = document.getElementById("owlColorPicker");
-    const bgColorPicker = document.getElementById("bgColorPicker");
-
-    owlColorPicker.addEventListener("input", (e) => {
+    document.getElementById("owlColorPicker").addEventListener("input", (e) => {
       selectedOwlColor = e.target.value;
       document.documentElement.style.setProperty("--owl-color", selectedOwlColor);
     });
 
-    bgColorPicker.addEventListener("input", (e) => {
+    document.getElementById("bgColorPicker").addEventListener("input", (e) => {
       selectedBgColor = e.target.value;
       document.documentElement.style.setProperty("--owl-bg", selectedBgColor);
     });
@@ -466,21 +671,24 @@
     applyTheme(localStorage.getItem("questra_dark") === "1");
     themeBtn.onclick = () => applyTheme(!document.body.classList.contains("dark"));
 
+    function getUser() {
+      const saved = localStorage.getItem("questra_user");
+      return saved ? JSON.parse(saved) : null;
+    }
+
+    function saveUser(user) {
+      localStorage.setItem("questra_user", JSON.stringify(user));
+    }
+
     function getTierInfo(energy) {
       let idx = 0;
       for (let i = 0; i < TIERS.length; i++) {
         if (energy >= TIERS[i].min) idx = i;
       }
-      const current = TIERS[idx];
-      const next = TIERS[idx + 1];
-      return { number: idx + 1, current, next };
+      return { number: idx + 1, current: TIERS[idx], next: TIERS[idx + 1] };
     }
 
-    function renderApp(user) {
-      document.getElementById("signupView").classList.add("hidden");
-      document.getElementById("mainApp").classList.remove("hidden");
-      document.getElementById("navBar").classList.remove("hidden");
-
+    function renderProfile(user) {
       document.documentElement.style.setProperty("--owl-color", user.color || "#1e3a8a");
       document.documentElement.style.setProperty("--owl-bg", user.bgColor || "#e0ecff");
       document.getElementById("profileName").textContent = user.name || "Explorer";
@@ -502,53 +710,174 @@
       }
     }
 
-    const saved = localStorage.getItem("questra_user");
-    if (saved) {
-      renderApp(JSON.parse(saved));
+    function renderClassesList() {
+      const user = getUser();
+      const list = document.getElementById("myClassesList");
+      const classes = user.classes || [];
+      if (classes.length === 0) {
+        list.innerHTML = `<p style="text-align:center; padding:12px 0;">No classes yet—tap <strong>+ Add Class</strong> above!</p>`;
+        return;
+      }
+      list.innerHTML = classes.map(c => `
+        <div class="class-item" onclick="openClassDetail('${c.id}')">
+          <div class="class-left">
+            <div class="class-icon">${c.icon}</div>
+            <div>
+              <strong>${c.name}</strong>
+              <div style="font-size:0.8rem; color:var(--muted);">${c.subject} · ${c.inSchool ? "For School" : "For Fun"}</div>
+            </div>
+          </div>
+          <span>›</span>
+        </div>
+      `).join("");
     }
 
-    document.getElementById("saveAccountBtn").onclick = () => {
-      const name = document.getElementById("nameInput").value.trim() || "Explorer";
-      const grade = document.getElementById("gradeInput").value;
-      const age = document.getElementById("ageInput").value.trim();
-      const school = document.getElementById("schoolInput").value.trim();
-      const user = {
-        name,
-        grade,
-        age,
-        school,
-        color: selectedOwlColor,
-        bgColor: selectedBgColor,
-        energy: 0
-      };
-      localStorage.setItem("questra_user", JSON.stringify(user));
-      renderApp(user);
+    function showTab(tabId) {
+      ["profile", "classes", "class-detail", "schedule"].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tabId);
+      });
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tabId || (tabId === "class-detail" && b.dataset.tab === "classes"));
+      });
+    }
+
+    window.openClassDetail = function(classId) {
+      activeClassId = classId;
+      const user = getUser();
+      const cls = (user.classes || []).find(c => c.id === classId);
+      if (!cls) return;
+
+      document.getElementById("detailIcon").textContent = cls.icon;
+      document.getElementById("detailName").textContent = cls.name;
+      document.getElementById("detailMeta").textContent =
+        `${cls.subject} · ${cls.inSchool ? "In My School" : "Extra Learning"}`;
+      document.getElementById("uploadedFileStatus").textContent =
+        cls.lastFile ? `Last uploaded: ${cls.lastFile}` : "No files uploaded yet.";
+
+      const lessons = cls.lessons || [
+        { title: "Pre-Quiz", done: false },
+        { title: "Lesson 1", done: false },
+        { title: "Lesson 2", done: false },
+        { title: "Mock Exam", done: false }
+      ];
+      const nodes = document.getElementById("studyPathNodes");
+      nodes.innerHTML = lessons.map((l, i) => {
+        const offset = i % 2 === 1 ? "offset-right" : (i === 2 ? "offset-left" : "");
+        const unlocked = i === 0 || lessons[i - 1].done || l.done;
+        return `
+          <button class="path-node ${unlocked ? "unlocked" : ""} ${offset}" onclick="completeLesson(${i})">
+            <span>${l.done ? "✓" : (i + 1)}</span>
+            <span style="font-size:0.65rem;">${l.title}</span>
+          </button>
+        `;
+      }).join("");
+
+      showTab("class-detail");
     };
 
-    document.getElementById("addEnergyBtn").onclick = () => {
-      const user = JSON.parse(localStorage.getItem("questra_user"));
-      user.energy = (user.energy || 0) + 25;
-      localStorage.setItem("questra_user", JSON.stringify(user));
-      renderApp(user);
-    };
-
-    document.getElementById("resetAccountBtn").onclick = () => {
-      if (confirm("Go back to edit/reset your account?")) {
-        localStorage.removeItem("questra_user");
-        location.reload();
+    window.completeLesson = function(idx) {
+      const user = getUser();
+      const cls = (user.classes || []).find(c => c.id === activeClassId);
+      if (!cls) return;
+      if (!cls.lessons) {
+        cls.lessons = [
+          { title: "Pre-Quiz", done: false },
+          { title: "Lesson 1", done: false },
+          { title: "Lesson 2", done: false },
+          { title: "Mock Exam", done: false }
+        ];
       }
+      if (!cls.lessons[idx].done) {
+        cls.lessons[idx].done = true;
+        user.energy = (user.energy || 0) + 25;
+        saveUser(user);
+        renderProfile(user);
+        alert(`Ollie says great job! You finished "${cls.lessons[idx].title}" and earned +25 Energy!`);
+      }
+      openClassDetail(activeClassId);
     };
 
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.tab;
-        ["profile", "classes", "schedule"].forEach(id => {
-          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
-        });
+    function renderCatalog() {
+      const query = document.getElementById("classSearchInput").value.trim().toLowerCase();
+      const user = getUser();
+      const ownedIds = (user.classes || []).map(c => c.id);
+      const list = document.getElementById("catalogList");
+
+      const filtered = CLASS_CATALOG.filter(c => {
+        if (filterScope === "school" && !c.inSchool) return false;
+        if (filterScope === "extra" && c.inSchool) return false;
+        if (filterScope === "school" && filterSubject !== "All" && c.subject !== filterSubject) return false;
+        if (query && !c.name.toLowerCase().includes(query) && !c.subject.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p style="text-align:center;">No matching classes found.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => {
+        const added = ownedIds.includes(c.id);
+        return `
+          <div class="catalog-row">
+            <div>
+              <strong>${c.icon} ${c.name}</strong>
+              <div style="font-size:0.78rem; color:var(--muted);">${c.subject}</div>
+            </div>
+            <button class="small-btn" ${added ? "disabled style='opacity:0.5;'" : ""} onclick="addClass('${c.id}')">
+              ${added ? "Added" : "+ Add"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.addClass = function(classId) {
+      const user = getUser();
+      const cls = CLASS_CATALOG.find(c => c.id === classId);
+      if (!cls) return;
+      user.classes = user.classes || [];
+      if (!user.classes.some(c => c.id === classId)) {
+        user.classes.push({ ...cls, lessons: null, lastFile: null });
+        saveUser(user);
+      }
+      renderCatalog();
+      renderClassesList();
+    };
+
+    document.getElementById("openAddClassBtn").onclick = () => {
+      document.getElementById("addClassModal").classList.remove("hidden");
+      renderCatalog();
+    };
+    document.getElementById("closeAddClassBtn").onclick = () => {
+      document.getElementById("addClassModal").classList.add("hidden");
+    };
+    document.getElementById("classSearchInput").addEventListener("input", renderCatalog);
+
+    document.querySelectorAll("#schoolFilterChips .chip").forEach(chip => {
+      chip.onclick = () => {
+        document.querySelectorAll("#schoolFilterChips .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        filterScope = chip.dataset.filter;
+        document.getElementById("subjectFilterChips").classList.toggle("hidden", filterScope !== "school");
+        renderCatalog();
       };
     });
-  </script>
-</body>
-</html>
+
+    document.querySelectorAll("#subjectFilterChips .chip").forEach(chip => {
+      chip.onclick = () => {
+        document.querySelectorAll("#subjectFilterChips .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        filterSubject = chip.dataset.subject;
+        renderCatalog();
+      };
+    });
+
+    document.getElementById("backToClassesBtn").onclick = () => showTab("classes");
+
+    document.getElementById("uploadContentInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file || !activeClassId) return;
+      const user = getUser();
+      const cls = (user.classes || []).find(c => c.id === activeClassId);
+      if (cls) {
