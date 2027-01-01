@@ -1065,3 +1065,147 @@
       saveUser(user);
       document.getElementById("createLearningGoalModal").classList.add("hidden");
       openClassDetail(activeClassId);
+      renderClassesList();
+    };
+
+    function renderCatalog() {
+      const query = document.getElementById("classSearchInput").value.trim().toLowerCase();
+      const user = getUser();
+      const ownedIds = (user.classes || []).map(c => c.id);
+      const list = document.getElementById("catalogList");
+
+      const filtered = CLASS_CATALOG.filter(c => {
+        if (filterScope === "school" && !c.inSchool) return false;
+        if (filterScope === "extra" && c.inSchool) return false;
+        if (filterScope === "school" && filterSubject !== "All" && c.subject !== filterSubject) return false;
+        if (query && !c.name.toLowerCase().includes(query) && !c.subject.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p style="text-align:center;">No matching classes found.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => {
+        const added = ownedIds.includes(c.id);
+        return `
+          <div class="catalog-row">
+            <div>
+              <strong>${c.icon} ${c.name}</strong>
+              <div style="font-size:0.78rem; color:var(--muted);">${c.subject}</div>
+            </div>
+            <button class="small-btn" ${added ? "disabled style='opacity:0.5;'" : ""} onclick="addClass('${c.id}')">
+              ${added ? "Added" : "+ Add"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.addClass = function(classId) {
+      const user = getUser();
+      const cls = CLASS_CATALOG.find(c => c.id === classId);
+      if (!cls) return;
+      user.classes = user.classes || [];
+      if (!user.classes.some(c => c.id === classId)) {
+        user.classes.push({ ...cls, goals: [], lastFile: null });
+        saveUser(user);
+      }
+      renderCatalog();
+      renderClassesList();
+    };
+
+    document.getElementById("openAddClassBtn").onclick = () => {
+      document.getElementById("addClassModal").classList.remove("hidden");
+      renderCatalog();
+    };
+    document.getElementById("closeAddClassBtn").onclick = () => {
+      document.getElementById("addClassModal").classList.add("hidden");
+    };
+    document.getElementById("classSearchInput").addEventListener("input", renderCatalog);
+
+    document.querySelectorAll("#schoolFilterChips .chip").forEach(chip => {
+      chip.onclick = () => {
+        document.querySelectorAll("#schoolFilterChips .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        filterScope = chip.dataset.filter;
+        document.getElementById("subjectFilterChips").classList.toggle("hidden", filterScope !== "school");
+        renderCatalog();
+      };
+    });
+
+    document.querySelectorAll("#subjectFilterChips .chip").forEach(chip => {
+      chip.onclick = () => {
+        document.querySelectorAll("#subjectFilterChips .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        filterSubject = chip.dataset.subject;
+        renderCatalog();
+      };
+    });
+
+    document.getElementById("backToClassesBtn").onclick = () => showTab("classes");
+    document.getElementById("backToClassDetailBtn").onclick = () => openClassDetail(activeClassId);
+
+    document.getElementById("uploadContentInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file || !activeClassId) return;
+      const user = getUser();
+      const cls = (user.classes || []).find(c => c.id === activeClassId);
+      if (cls) {
+        cls.lastFile = file.name;
+        saveUser(user);
+        document.getElementById("uploadedFileStatus").textContent = `Last class file: ${file.name}`;
+      }
+    });
+
+    document.getElementById("createTestMeBtn").onclick = () => {
+      alert("Test Me mode coming next! You'll choose between Instant Feedback and True Testing mode.");
+    };
+
+    function bootApp(user) {
+      document.getElementById("signupView").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      document.getElementById("navBar").classList.remove("hidden");
+      renderProfile(user);
+      renderClassesList();
+    }
+
+    const existing = getUser();
+    if (existing) bootApp(existing);
+
+    document.getElementById("saveAccountBtn").onclick = () => {
+      const user = {
+        name: document.getElementById("nameInput").value.trim() || "Explorer",
+        grade: document.getElementById("gradeInput").value,
+        age: document.getElementById("ageInput").value.trim(),
+        school: document.getElementById("schoolInput").value.trim(),
+        color: selectedOwlColor,
+        bgColor: selectedBgColor,
+        energy: 0,
+        classes: []
+      };
+      saveUser(user);
+      bootApp(user);
+    };
+
+    document.getElementById("addEnergyBtn").onclick = () => {
+      const user = getUser();
+      user.energy = (user.energy || 0) + 25;
+      saveUser(user);
+      renderProfile(user);
+    };
+
+    document.getElementById("resetAccountBtn").onclick = () => {
+      if (confirm("Go back to edit/reset your account?")) {
+        localStorage.removeItem("questra_user");
+        location.reload();
+      }
+    };
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => showTab(btn.dataset.tab);
+    });
+  </script>
+</body>
+</html>
