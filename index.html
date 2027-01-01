@@ -310,6 +310,58 @@
       overflow-y: auto;
     }
 
+    /* FULL-SCREEN LESSON VIEW */
+    .fullscreen-lesson {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 80;
+      overflow-y: auto;
+      padding: 20px 16px 36px;
+    }
+
+    .fullscreen-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: calc(100vh - 56px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .lesson-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lesson-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent);
+    }
+
     .catalog-list {
       margin-top: 10px;
       display: flex;
@@ -600,7 +652,7 @@
             </div>
           </div>
           <p id="pathExtraInfo" style="margin-top:10px; font-size:0.85rem;"></p>
-          <p style="font-size:0.85rem;">One lesson per day—AI lessons will populate each day in the next phase. Tap a day to preview.</p>
+          <p style="font-size:0.85rem;">One lesson per day—tap a day to launch the full-screen lesson.</p>
           <div class="path-wrap" id="studyPathNodes"></div>
         </div>
       </section>
@@ -612,6 +664,37 @@
           <p>Your school-specific course planner and College / Career Chat will live here once we connect AI in Phase 4.</p>
         </div>
       </section>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN LESSON & QUIZ OVERLAY -->
+  <div class="fullscreen-lesson hidden" id="lessonFullscreen">
+    <div class="fullscreen-inner">
+      <div>
+        <div class="lesson-header">
+          <div>
+            <h2 id="fullLessonTitle" style="margin:0;">Day 1 Lesson</h2>
+            <p id="fullLessonDate" style="margin:0; font-size:0.82rem;"></p>
+          </div>
+          <button class="icon-btn" id="exitFullLessonBtn">✕ Exit</button>
+        </div>
+
+        <div id="fullLessonIntro" class="lesson-box" style="margin-top:16px;">
+          <strong style="display:block; margin-bottom:8px;">🦉 Ollie's Lesson</strong>
+          <p id="fullLessonSummary" style="color:var(--text); margin-bottom:0;"></p>
+          <button class="primary-btn" id="beginFullQuizBtn">Start Lesson Questions →</button>
+        </div>
+
+        <div id="fullQuizArea" class="lesson-box hidden" style="margin-top:16px;">
+          <p id="fullQuizCounter" style="font-size:0.82rem; font-weight:700; margin-bottom:6px;"></p>
+          <p id="fullQuizPrompt" style="font-size:1.05rem; font-weight:700; color:var(--text); margin-bottom:14px;"></p>
+          <div id="fullQuizChoices" style="display:flex; flex-direction:column; gap:10px;"></div>
+          <p id="fullQuizNotice" style="margin-top:12px; font-size:0.88rem; font-weight:600;"></p>
+          <button class="primary-btn hidden" id="fullNextBtn">Continue →</button>
+        </div>
+      </div>
+
+      <button class="secondary-btn" id="cancelFullLessonBtn">Back to Study Path</button>
     </div>
   </div>
 
@@ -689,35 +772,6 @@
     </div>
   </div>
 
-  <!-- INTERACTIVE AI LESSON & QUIZ MODAL -->
-  <div class="modal-backdrop hidden" id="sessionModal">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 id="sessionModalTitle" style="margin:0;">Day 1 Lesson</h3>
-        <button class="icon-btn" id="closeSessionModalBtn">✕</button>
-      </div>
-      <p id="sessionModalDate" style="margin-top:4px; font-size:0.82rem;"></p>
-
-      <div id="lessonStage">
-        <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px; margin:10px 0;">
-          <strong style="display:block; margin-bottom:4px;">🦉 Ollie's Mini-Lesson</strong>
-          <p id="lessonSummaryText" style="margin:0; font-size:0.9rem; color:var(--text);"></p>
-        </div>
-        <button class="primary-btn" id="startQuizBtn">Start Practice Quiz →</button>
-      </div>
-
-      <div id="quizStage" class="hidden">
-        <p id="quizProgress" style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">Question 1 of 2</p>
-        <p id="quizQuestionText" style="font-weight:700; color:var(--text); margin-bottom:10px;"></p>
-        <div id="quizOptions" style="display:flex; flex-direction:column; gap:8px;"></div>
-        <p id="quizFeedback" style="margin-top:10px; font-size:0.85rem; font-weight:600;"></p>
-        <button class="primary-btn hidden" id="nextQuestionBtn">Next Question →</button>
-      </div>
-
-      <button class="secondary-btn" id="closeSessionCancelBtn">Close</button>
-    </div>
-  </div>
-
   <!-- BOTTOM NAV -->
   <nav class="nav-bar hidden" id="navBar">
     <div class="nav-inner">
@@ -761,6 +815,11 @@
     let activeGoalId = null;
     let activeSessionIdx = null;
     let pendingStudyFileName = null;
+
+    // Lesson queue state (missed questions move to end of queue)
+    let lessonQueue = [];
+    let isRetryRound = false;
+    let currentAnsweredCorrectly = false;
 
     document.getElementById("owlColorPicker").addEventListener("input", (e) => {
       selectedOwlColor = e.target.value;
@@ -953,7 +1012,7 @@
         const unlocked = i === 0 || goal.lessons[i - 1].done || l.done;
         const stateClass = l.done ? "done" : (unlocked ? "unlocked" : "");
         return `
-          <button class="path-node ${stateClass} ${offset}" onclick="openSessionModal(${i})">
+          <button class="path-node ${stateClass} ${offset}" onclick="openFullLesson(${i})">
             <span style="font-size:1rem;">${l.done ? "✓" : l.emoji}</span>
             <span style="font-size:0.68rem;">${l.title}</span>
             <span style="font-size:0.6rem; opacity:0.85;">${l.dateLabel || ""}</span>
@@ -964,99 +1023,110 @@
       showTab("path-detail");
     };
 
-let activeQuiz = [];
-    let activeQuizIdx = 0;
-
     function buildLessonContent(cls, goal, lesson) {
       const topic = goal.unitDescription || goal.goalDescription || goal.name;
-      const summary = `Today's focus for ${goal.name} (${cls.name}) is reviewing: ${topic}. Take a moment to recall the core definitions, and use hints if you get stuck on a question.`;
+      const summary = `Today's focus for ${goal.name} (${cls.name}) is ${topic}. Read through the key idea first—any question you miss will be saved to redo at the end of this lesson.`;
       const questions = [
         {
-          q: `Which best describes the main focus of "${goal.name}"?`,
+          q: `Which best captures the focus of "${goal.name}" in ${cls.name}?`,
           options: [
-            topic.length > 60 ? topic.slice(0, 60) + "..." : topic,
-            "Unrelated historical dates from another class",
-            "Skipping straight to the final exam without review"
+            topic.length > 65 ? topic.slice(0, 65) + "..." : topic,
+            "Unrelated material from a completely different subject",
+            "Skipping practice until after the test"
           ],
-          correct: 0,
-          hint: `Look at what you wrote for this ${goal.type} inside ${cls.name}!`
+          correct: 0
         },
         {
-          q: `What is the best study strategy for ${lesson.title} in ${cls.name}?`,
+          q: `What happens if you get a question wrong during ${lesson.title}?`,
           options: [
-            "Only rereading the title once",
-            "Active recall: testing yourself and retrying missed questions",
-            "Waiting until the morning of the test"
+            "The lesson automatically fails",
+            "It gets queued to redo at the end of the lesson so you master it",
+            "Energy is subtracted from your tier"
           ],
-          correct: 1,
-          hint: "Ollie recommends testing yourself so your brain actually remembers the material."
+          correct: 1
         }
       ];
       return { summary, questions };
     }
 
-    function renderQuizQuestion() {
-      const item = activeQuiz[activeQuizIdx];
-      document.getElementById("quizProgress").textContent = `Question ${activeQuizIdx + 1} of ${activeQuiz.length}`;
-      document.getElementById("quizQuestionText").textContent = item.q;
-      document.getElementById("quizFeedback").textContent = "";
-      document.getElementById("nextQuestionBtn").classList.add("hidden");
+    function renderCurrentQueueQuestion() {
+      currentAnsweredCorrectly = false;
+      const current = lessonQueue[0];
+      const prefix = current.isRetry ? "🔁 Retry Round · " : "";
+      document.getElementById("fullQuizCounter").textContent =
+        `${prefix}${lessonQueue.length} question(s) left in this lesson`;
+      document.getElementById("fullQuizPrompt").textContent = current.q;
+      document.getElementById("fullQuizNotice").textContent = "";
+      document.getElementById("fullNextBtn").classList.add("hidden");
 
-      const opts = document.getElementById("quizOptions");
-      opts.innerHTML = item.options.map((opt, idx) => `
-        <button class="secondary-btn" style="margin-top:0; text-align:left;" onclick="answerQuiz(${idx})">${opt}</button>
+      const container = document.getElementById("fullQuizChoices");
+      container.innerHTML = current.options.map((opt, idx) => `
+        <button class="option-btn" onclick="selectLessonOption(${idx})">${opt}</button>
       `).join("");
     }
 
-    window.answerQuiz = function(choiceIdx) {
-      const item = activeQuiz[activeQuizIdx];
-      const fb = document.getElementById("quizFeedback");
-      if (choiceIdx === item.correct) {
-        fb.style.color = "#16a34a";
-        fb.textContent = "Spot on! Nice work.";
-        const nextBtn = document.getElementById("nextQuestionBtn");
-        nextBtn.textContent = activeQuizIdx === activeQuiz.length - 1 ? "Finish & Claim +25 Energy!" : "Next Question →";
+    window.selectLessonOption = function(choiceIdx) {
+      if (currentAnsweredCorrectly) return;
+      const current = lessonQueue[0];
+      const notice = document.getElementById("fullQuizNotice");
+      const nextBtn = document.getElementById("fullNextBtn");
+
+      if (choiceIdx === current.correct) {
+        currentAnsweredCorrectly = true;
+        lessonQueue.shift();
+        notice.style.color = "#16a34a";
+        notice.textContent = "Nice! Answered correctly.";
+        nextBtn.textContent = lessonQueue.length === 0 ? "Finish Lesson (+25 Energy)" : "Next Question →";
         nextBtn.classList.remove("hidden");
       } else {
-        fb.style.color = "#d97706";
-        fb.textContent = `Not quite — Hint: ${item.hint} Try again!`;
+        currentAnsweredCorrectly = true;
+        const missed = lessonQueue.shift();
+        missed.isRetry = true;
+        lessonQueue.push(missed);
+        notice.style.color = "#d97706";
+        notice.textContent = "Not quite — we'll bring this question back at the end of the lesson!";
+        nextBtn.textContent = "Move On & Retry Later →";
+        nextBtn.classList.remove("hidden");
       }
     };
 
-    window.openSessionModal = function(idx) {
+    window.openFullLesson = function(idx) {
       activeSessionIdx = idx;
       const user = getUser();
       const cls = (user.classes || []).find(c => c.id === activeClassId);
       const goal = (cls.goals || []).find(g => g.id === activeGoalId);
       const lesson = goal.lessons[idx];
 
-      document.getElementById("sessionModalTitle").textContent = `${lesson.emoji} ${lesson.title}`;
-      document.getElementById("sessionModalDate").textContent =
-        lesson.dateLabel ? `Scheduled for ${lesson.dateLabel}` : "";
-
       const content = buildLessonContent(cls, goal, lesson);
-      activeQuiz = content.questions;
-      activeQuizIdx = 0;
+      lessonQueue = content.questions.map(q => ({ ...q, isRetry: false }));
 
-      document.getElementById("lessonSummaryText").textContent = content.summary;
-      document.getElementById("lessonStage").classList.remove("hidden");
-      document.getElementById("quizStage").classList.add("hidden");
-      document.getElementById("startQuizBtn").textContent =
-        lesson.done ? "Replay Practice Quiz →" : "Start Practice Quiz →";
+      document.getElementById("fullLessonTitle").textContent = `${lesson.emoji} ${lesson.title} · ${goal.name}`;
+      document.getElementById("fullLessonDate").textContent =
+        lesson.dateLabel ? `Scheduled for ${lesson.dateLabel}` : cls.name;
+      document.getElementById("fullLessonSummary").textContent = content.summary;
 
-      document.getElementById("sessionModal").classList.remove("hidden");
+      document.getElementById("fullLessonIntro").classList.remove("hidden");
+      document.getElementById("fullQuizArea").classList.add("hidden");
+      document.getElementById("lessonFullscreen").classList.remove("hidden");
     };
 
-    document.getElementById("startQuizBtn").onclick = () => {
-      document.getElementById("lessonStage").classList.add("hidden");
-      document.getElementById("quizStage").classList.remove("hidden");
-      renderQuizQuestion();
+    function closeFullLesson() {
+      document.getElementById("lessonFullscreen").classList.add("hidden");
+      openStudyPath(activeGoalId);
+    }
+
+    document.getElementById("exitFullLessonBtn").onclick = closeFullLesson;
+    document.getElementById("cancelFullLessonBtn").onclick = closeFullLesson;
+
+    document.getElementById("beginFullQuizBtn").onclick = () => {
+      document.getElementById("fullLessonIntro").classList.add("hidden");
+      document.getElementById("fullQuizArea").classList.remove("hidden");
+      renderCurrentQueueQuestion();
     };
 
-    document.getElementById("nextQuestionBtn").onclick = () => {
-      if (activeQuizIdx < activeQuiz.length - 1) {
-        activeQuizIdx++;
-        renderQuizQuestion();
+    document.getElementById("fullNextBtn").onclick = () => {
+      if (lessonQueue.length > 0) {
+        renderCurrentQueueQuestion();
         return;
       }
       const user = getUser();
@@ -1069,15 +1139,8 @@ let activeQuiz = [];
         saveUser(user);
         renderProfile(user);
       }
-      document.getElementById("sessionModal").classList.add("hidden");
-      openStudyPath(activeGoalId);
+      closeFullLesson();
     };
-
-    document.getElementById("closeSessionModalBtn").onclick = () =>
-      document.getElementById("sessionModal").classList.add("hidden");
-    document.getElementById("closeSessionCancelBtn").onclick = () =>
-      document.getElementById("sessionModal").classList.add("hidden");
-      document.getElementById("sessionModal").classList.add("hidden");
 
     // Study Goal modal controls
     document.getElementById("createStudyGoalBtn").onclick = () => {
