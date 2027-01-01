@@ -117,6 +117,29 @@
       resize: vertical;
     }
 
+    .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--accent);
+      color: #0b1020;
+      border-color: var(--accent);
+    }
+
     .avatar-circle {
       width: 88px;
       height: 88px;
@@ -127,10 +150,11 @@
       margin: 0 auto 12px;
       background: var(--owl-bg);
       border: 2px solid var(--border);
+      transition: background 0.15s;
     }
 
     .owl-svg { width: 64px; height: 64px; }
-    .owl-body { fill: var(--owl-color); transition: fill 0.15s; }
+    .owl-body { fill: var(--owl-color) !important; transition: fill 0.15s; }
 
     .color-controls {
       display: flex;
@@ -486,6 +510,13 @@
       background: var(--accent-soft);
       color: var(--text);
     }
+
+    .error-msg {
+      color: #ef4444;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -503,12 +534,12 @@
         </svg>
         <span>Questra</span>
       </div>
-      <button class="icon-btn" id="themeBtn">🌙 Dark</button>
+      <button class="icon-btn" id="themeBtn" type="button">🌙 Dark</button>
     </div>
 
-    <!-- ONBOARDING / CREATE ACCOUNT -->
-    <section id="signupView" class="card">
-      <div class="avatar-circle">
+    <!-- AUTH / SIGN IN / SIGN UP SCREEN -->
+    <section id="authView" class="card">
+      <div class="avatar-circle" id="authAvatarCircle">
         <svg class="owl-svg" viewBox="0 0 64 64" aria-label="Ollie the Orbit Owl">
           <path class="owl-body" d="M16 14 L23 22 Q32 19 41 22 L48 14 L46 28 Q50 35 48 44 Q45 54 32 54 Q19 54 16 44 Q14 35 18 28 Z" />
           <ellipse cx="32" cy="43" rx="10" ry="8" fill="#ffffff" opacity="0.85" />
@@ -519,42 +550,95 @@
           <polygon points="32,34 28,39 36,39" fill="#f59e0b" />
         </svg>
       </div>
-      <h2 style="text-align:center;">Meet Ollie the Orbit Owl</h2>
-      <p style="text-align:center;">Customize Ollie's color and background, then set up your account.</p>
 
-      <div class="color-controls">
-        <div class="custom-color-wrap">
-          <span>Owl:</span>
-          <input type="color" id="owlColorPicker" value="#1e3a8a" />
-        </div>
-        <div class="custom-color-wrap">
-          <span>Background:</span>
-          <input type="color" id="bgColorPicker" value="#e0ecff" />
-        </div>
+      <h2 style="text-align:center;">Welcome to Questra</h2>
+      <p style="text-align:center;">Sign in to an existing account or create a new one.</p>
+
+      <div class="auth-switch">
+        <button class="auth-tab active" id="showSignUpTab" type="button">Sign Up</button>
+        <button class="auth-tab" id="showSignInTab" type="button">Sign In</button>
       </div>
 
-      <label for="nameInput">First Name / Display Name</label>
-      <input id="nameInput" type="text" placeholder="e.g., Alex" />
+      <!-- SIGN IN FORM -->
+      <div id="signInForm" class="hidden">
+        <label for="loginUsernameInput">Username</label>
+        <input id="loginUsernameInput" type="text" placeholder="Enter your username" autocomplete="username" />
 
-      <label for="gradeInput">Grade</label>
-      <select id="gradeInput">
-        <option value="6th">6th Grade</option>
-        <option value="7th">7th Grade</option>
-        <option value="8th">8th Grade</option>
-        <option value="9th">9th Grade (Freshman)</option>
-        <option value="10th" selected>10th Grade (Sophomore)</option>
-        <option value="11th">11th Grade (Junior)</option>
-        <option value="12th">12th Grade (Senior)</option>
-        <option value="College">College</option>
-      </select>
+        <label for="loginPasswordInput">Password</label>
+        <input id="loginPasswordInput" type="password" placeholder="Enter your password" autocomplete="current-password" />
 
-      <label for="ageInput">Age</label>
-      <input id="ageInput" type="number" min="10" max="99" placeholder="e.g., 15" />
+        <div id="loginErrorMsg" class="error-msg hidden"></div>
+        <button class="primary-btn" id="signInBtn" type="button">Sign In to Account</button>
+      </div>
 
-      <label for="schoolInput">School Name</label>
-      <input id="schoolInput" type="text" placeholder="e.g., Oakridge High School" />
+      <!-- SIGN UP FORM -->
+      <div id="signUpForm">
+        <div class="color-controls">
+          <div class="custom-color-wrap">
+            <span>Owl Color:</span>
+            <input type="color" id="owlColorPicker" value="#1e3a8a" />
+          </div>
+          <div class="custom-color-wrap">
+            <span>Background:</span>
+            <input type="color" id="bgColorPicker" value="#e0ecff" />
+          </div>
+        </div>
 
-      <button class="primary-btn" id="saveAccountBtn">Launch My Questra Account 🚀</button>
+        <label for="signupUsernameInput">Create Username</label>
+        <input id="signupUsernameInput" type="text" placeholder="e.g., alex_orbit" autocomplete="username" />
+
+        <label for="signupPasswordInput">Create Password</label>
+        <input id="signupPasswordInput" type="password" placeholder="Create a password" autocomplete="new-password" />
+
+        <label for="nameInput">First Name / Display Name</label>
+        <input id="nameInput" type="text" placeholder="e.g., Alex" />
+
+        <label for="gradeInput">Grade</label>
+        <select id="gradeInput">
+          <option value="6th">6th Grade</option>
+          <option value="7th">7th Grade</option>
+          <option value="8th">8th Grade</option>
+          <option value="9th">9th Grade (Freshman)</option>
+          <option value="10th" selected>10th Grade (Sophomore)</option>
+          <option value="11th">11th Grade (Junior)</option>
+          <option value="12th">12th Grade (Senior)</option>
+          <option value="College">College</option>
+        </select>
+
+        <label for="ageInput">Age</label>
+        <input id="ageInput" type="number" min="8" max="99" placeholder="e.g., 15" />
+
+        <label for="stateInput">State</label>
+        <select id="stateInput">
+          <option value="">Select a state...</option>
+          <option value="Alabama">Alabama</option><option value="Alaska">Alaska</option><option value="Arizona">Arizona</option>
+          <option value="Arkansas">Arkansas</option><option value="California">California</option><option value="Colorado">Colorado</option>
+          <option value="Connecticut">Connecticut</option><option value="Delaware">Delaware</option><option value="Florida">Florida</option>
+          <option value="Georgia">Georgia</option><option value="Hawaii">Hawaii</option><option value="Idaho">Idaho</option>
+          <option value="Illinois">Illinois</option><option value="Indiana">Indiana</option><option value="Iowa">Iowa</option>
+          <option value="Kansas">Kansas</option><option value="Kentucky">Kentucky</option><option value="Louisiana">Louisiana</option>
+          <option value="Maine">Maine</option><option value="Maryland">Maryland</option><option value="Massachusetts">Massachusetts</option>
+          <option value="Michigan">Michigan</option><option value="Minnesota">Minnesota</option><option value="Mississippi">Mississippi</option>
+          <option value="Missouri">Missouri</option><option value="Montana">Montana</option><option value="Nebraska">Nebraska</option>
+          <option value="Nevada">Nevada</option><option value="New Hampshire">New Hampshire</option><option value="New Jersey">New Jersey</option>
+          <option value="New Mexico">New Mexico</option><option value="New York">New York</option><option value="North Carolina">North Carolina</option>
+          <option value="North Dakota">North Dakota</option><option value="Ohio">Ohio</option><option value="Oklahoma">Oklahoma</option>
+          <option value="Oregon">Oregon</option><option value="Pennsylvania">Pennsylvania</option><option value="Rhode Island">Rhode Island</option>
+          <option value="South Carolina">South Carolina</option><option value="South Dakota">South Dakota</option><option value="Tennessee">Tennessee</option>
+          <option value="Texas">Texas</option><option value="Utah">Utah</option><option value="Vermont">Vermont</option>
+          <option value="Virginia">Virginia</option><option value="Washington">Washington</option><option value="West Virginia">West Virginia</option>
+          <option value="Wisconsin">Wisconsin</option><option value="Wyoming">Wyoming</option>
+        </select>
+
+        <label for="schoolSelect">What School?</label>
+        <select id="schoolSelect" disabled>
+          <option value="">Choose a state first...</option>
+        </select>
+        <p id="schoolResearchStatus" style="margin-top:6px; font-size:0.8rem;">Select a state so AI can find schools and tailor Questra to your school.</p>
+
+        <div id="signupErrorMsg" class="error-msg hidden"></div>
+        <button class="primary-btn" id="saveAccountBtn" type="button">Launch My Questra Account 🚀</button>
+      </div>
     </section>
 
     <!-- MAIN APP VIEWS -->
@@ -562,7 +646,7 @@
       <!-- PROFILE TAB -->
       <section id="tab-profile">
         <div class="card" style="text-align:center;">
-          <div class="avatar-circle">
+          <div class="avatar-circle" id="profileAvatarCircle">
             <svg class="owl-svg" viewBox="0 0 64 64" aria-label="Ollie the Orbit Owl">
               <path class="owl-body" d="M16 14 L23 22 Q32 19 41 22 L48 14 L46 28 Q50 35 48 44 Q45 54 32 54 Q19 54 16 44 Q14 35 18 28 Z" />
               <ellipse cx="32" cy="43" rx="10" ry="8" fill="#ffffff" opacity="0.85" />
@@ -575,18 +659,19 @@
           </div>
           <h2 id="profileName">Student</h2>
           <p id="profileMeta">Grade · School</p>
+          <p id="profileSchoolSummary" style="font-size:0.82rem;"></p>
           <div class="tier-badge" id="tierBadge">Tier 1: Sky Quartz</div>
 
           <div class="progress-track">
             <div class="progress-fill" id="energyFill"></div>
           </div>
           <p id="energyText" style="margin-bottom:4px;">0 / 100 Energy to Tier 2</p>
-          <button class="secondary-btn" id="addEnergyBtn">⚡ Test: +25 Study Energy</button>
+          <button class="secondary-btn" id="addEnergyBtn" type="button">⚡ Test: +25 Study Energy</button>
         </div>
 
         <div class="card">
           <h3>Ollie AI Connection</h3>
-          <p style="font-size:0.85rem;">Optional: paste a Gemini API key to generate custom daily lessons. Saved locally in this browser only.</p>
+          <p style="font-size:0.85rem;">Optional: paste a Gemini API key to load schools, research school courses, and generate daily lessons. Saved in your browser only.</p>
           <label for="geminiKeyInput">Gemini API Key</label>
           <input id="geminiKeyInput" type="password" placeholder="AIza..." />
           <label for="geminiModelSelect">Model</label>
@@ -595,7 +680,7 @@
             <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
             <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
           </select>
-          <button class="secondary-btn" id="saveAiKeyBtn">Save AI Key</button>
+          <button class="secondary-btn" id="saveAiKeyBtn" type="button">Save AI Key</button>
           <p id="aiKeyStatus" style="margin-top:6px; font-size:0.8rem;"></p>
         </div>
 
@@ -605,7 +690,7 @@
             <div class="stat-box"><strong>—</strong><span>Top Subject</span></div>
             <div class="stat-box"><strong>—</strong><span>Needs Work</span></div>
           </div>
-          <button class="secondary-btn" id="resetAccountBtn">Edit / Reset Account</button>
+          <button class="secondary-btn" id="switchAccountBtn" type="button">Sign Out / Switch Account</button>
         </div>
       </section>
 
@@ -614,16 +699,16 @@
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <h2 style="margin:0;">My Classes</h2>
-            <button class="small-btn" id="openAddClassBtn">+ Add Class</button>
+            <button class="small-btn" id="openAddClassBtn" type="button">+ Add Class</button>
           </div>
-          <p>Tap any class to open its page, upload notes, and create a Study Goal or Learning Goal.</p>
+          <p id="classesSchoolSubtitle">Classes tailored to your selected school and grade.</p>
           <div id="myClassesList"></div>
         </div>
       </section>
 
       <!-- SPECIFIC CLASS DETAIL PAGE -->
       <section id="tab-class-detail" class="hidden">
-        <button class="icon-btn" id="backToClassesBtn" style="margin-bottom:12px;">← Back to Classes</button>
+        <button class="icon-btn" id="backToClassesBtn" type="button" style="margin-bottom:12px;">← Back to Classes</button>
         <div class="card">
           <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
             <div class="class-icon" id="detailIcon">📘</div>
@@ -639,9 +724,9 @@
 
           <h3 style="margin-top:14px;">Create</h3>
           <div class="create-grid">
-            <button class="mode-btn" id="createStudyGoalBtn">🎯 Study Goal</button>
-            <button class="mode-btn" id="createLearningGoalBtn">🌱 Learning Goal</button>
-            <button class="mode-btn" id="createTestMeBtn">📝 Test Me</button>
+            <button class="mode-btn" id="createStudyGoalBtn" type="button">🎯 Study Goal</button>
+            <button class="mode-btn" id="createLearningGoalBtn" type="button">🌱 Learning Goal</button>
+            <button class="mode-btn" id="createTestMeBtn" type="button">📝 Test Me</button>
           </div>
         </div>
 
@@ -654,7 +739,7 @@
 
       <!-- SPECIFIC GOAL PATH VIEW -->
       <section id="tab-path-detail" class="hidden">
-        <button class="icon-btn" id="backToClassDetailBtn" style="margin-bottom:12px;">← Back to Class</button>
+        <button class="icon-btn" id="backToClassDetailBtn" type="button" style="margin-bottom:12px;">← Back to Class</button>
         <div class="card">
           <div style="display:flex; align-items:center; gap:12px;">
             <div class="class-icon" id="pathIcon">🎯</div>
@@ -673,7 +758,7 @@
       <section id="tab-schedule" class="hidden">
         <div class="card">
           <h2>Next Year's Schedule</h2>
-          <p>Your school-specific course planner and College / Career Chat will live here in a future update.</p>
+          <p id="scheduleSchoolNote">Course planning tailored to your school will appear here.</p>
         </div>
       </section>
     </div>
@@ -688,13 +773,13 @@
             <h2 id="fullLessonTitle" style="margin:0;">Day 1 Lesson</h2>
             <p id="fullLessonDate" style="margin:0; font-size:0.82rem;"></p>
           </div>
-          <button class="icon-btn" id="exitFullLessonBtn">✕ Exit</button>
+          <button class="icon-btn" id="exitFullLessonBtn" type="button">✕ Exit</button>
         </div>
 
         <div id="fullLessonIntro" class="lesson-box" style="margin-top:16px;">
           <strong style="display:block; margin-bottom:8px;">🦉 Ollie's Lesson</strong>
           <p id="fullLessonSummary" style="color:var(--text); margin-bottom:0;"></p>
-          <button class="primary-btn" id="beginFullQuizBtn">Start Lesson Questions →</button>
+          <button class="primary-btn" id="beginFullQuizBtn" type="button">Start Lesson Questions →</button>
         </div>
 
         <div id="fullQuizArea" class="lesson-box hidden" style="margin-top:16px;">
@@ -702,11 +787,11 @@
           <p id="fullQuizPrompt" style="font-size:1.05rem; font-weight:700; color:var(--text); margin-bottom:14px;"></p>
           <div id="fullQuizChoices" style="display:flex; flex-direction:column; gap:10px;"></div>
           <p id="fullQuizNotice" style="margin-top:12px; font-size:0.88rem; font-weight:600;"></p>
-          <button class="primary-btn hidden" id="fullNextBtn">Continue →</button>
+          <button class="primary-btn hidden" id="fullNextBtn" type="button">Continue →</button>
         </div>
       </div>
 
-      <button class="secondary-btn" id="cancelFullLessonBtn">Back to Study Path</button>
+      <button class="secondary-btn" id="cancelFullLessonBtn" type="button">Back to Study Path</button>
     </div>
   </div>
 
@@ -715,23 +800,23 @@
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h3 style="margin:0;">Add a Class</h3>
-        <button class="icon-btn" id="closeAddClassBtn">✕</button>
+        <button class="icon-btn" id="closeAddClassBtn" type="button">✕</button>
       </div>
       <label for="classSearchInput">Search Classes</label>
       <input id="classSearchInput" type="text" placeholder="Type a class (e.g., AP Biology, Italian)..." />
 
       <div class="chip-row" id="schoolFilterChips">
-        <button class="chip active" data-filter="school">In My School</button>
-        <button class="chip" data-filter="extra">Not in My School</button>
+        <button class="chip active" data-filter="school" type="button">In My School</button>
+        <button class="chip" data-filter="extra" type="button">Not in My School</button>
       </div>
 
       <div class="chip-row" id="subjectFilterChips">
-        <button class="chip active" data-subject="All">All Subjects</button>
-        <button class="chip" data-subject="Science">Science</button>
-        <button class="chip" data-subject="Math">Math</button>
-        <button class="chip" data-subject="History">History</button>
-        <button class="chip" data-subject="English">English</button>
-        <button class="chip" data-subject="Language">Language</button>
+        <button class="chip active" data-subject="All" type="button">All Subjects</button>
+        <button class="chip" data-subject="Science" type="button">Science</button>
+        <button class="chip" data-subject="Math" type="button">Math</button>
+        <button class="chip" data-subject="History" type="button">History</button>
+        <button class="chip" data-subject="English" type="button">English</button>
+        <button class="chip" data-subject="Language" type="button">Language</button>
       </div>
 
       <div class="catalog-list" id="catalogList"></div>
@@ -743,7 +828,7 @@
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h3 style="margin:0;">🎯 New Study Goal</h3>
-        <button class="icon-btn" id="closeStudyGoalModalBtn">✕</button>
+        <button class="icon-btn" id="closeStudyGoalModalBtn" type="button">✕</button>
       </div>
 
       <label for="studyGoalNameInput">Name of Study Goal</label>
@@ -759,7 +844,7 @@
       <label for="unitDescInput">Describe the Unit or Topics Covered</label>
       <textarea id="unitDescInput" placeholder="e.g., Cellular respiration, glycolysis, Krebs cycle, ATP yield..."></textarea>
 
-      <button class="primary-btn" id="confirmStudyGoalBtn">Create Study Goal</button>
+      <button class="primary-btn" id="confirmStudyGoalBtn" type="button">Create Study Goal</button>
     </div>
   </div>
 
@@ -768,7 +853,7 @@
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h3 style="margin:0;">🌱 New Learning Goal</h3>
-        <button class="icon-btn" id="closeLearningGoalModalBtn">✕</button>
+        <button class="icon-btn" id="closeLearningGoalModalBtn" type="button">✕</button>
       </div>
 
       <label for="learningGoalNameInput">Name of Learning Goal</label>
@@ -780,16 +865,16 @@
       <label for="learningGoalDescInput">Describe What This Goal Is</label>
       <textarea id="learningGoalDescInput" placeholder="e.g., Speak and understand everyday greetings, ordering food, and travel phrases..."></textarea>
 
-      <button class="primary-btn" id="confirmLearningGoalBtn">Create Learning Goal</button>
+      <button class="primary-btn" id="confirmLearningGoalBtn" type="button">Create Learning Goal</button>
     </div>
   </div>
 
   <!-- BOTTOM NAV -->
   <nav class="nav-bar hidden" id="navBar">
     <div class="nav-inner">
-      <button class="nav-btn active" data-tab="profile">👤 Profile</button>
-      <button class="nav-btn" data-tab="classes">📚 Classes</button>
-      <button class="nav-btn" data-tab="schedule">📅 Schedule</button>
+      <button class="nav-btn active" data-tab="profile" type="button">👤 Profile</button>
+      <button class="nav-btn" data-tab="classes" type="button">📚 Classes</button>
+      <button class="nav-btn" data-tab="schedule" type="button">📅 Schedule</button>
     </div>
   </nav>
 
@@ -805,9 +890,9 @@
       { name: "Starlight Diamond", min: 2000 }
     ];
 
-    const CLASS_CATALOG = [
+    const DEFAULT_CATALOG = [
       { id: "ap-bio", name: "AP Biology", subject: "Science", icon: "🧬", inSchool: true },
-      { id: "reg-bio", name: "Biology (Regents)", subject: "Science", icon: "🔬", inSchool: true },
+      { id: "reg-bio", name: "Biology", subject: "Science", icon: "🔬", inSchool: true },
       { id: "ap-chem", name: "AP Chemistry", subject: "Science", icon: "⚗️", inSchool: true },
       { id: "alg2", name: "Algebra II", subject: "Math", icon: "📐", inSchool: true },
       { id: "ap-calc", name: "AP Calculus AB", subject: "Math", icon: "∫", inSchool: true },
@@ -827,6 +912,7 @@
     let activeGoalId = null;
     let activeSessionIdx = null;
     let pendingStudyFileName = null;
+    let currentSchoolResearch = null;
 
     let lessonQueue = [];
     let currentAnsweredCorrectly = false;
@@ -838,54 +924,226 @@
       };
     }
 
-    function initAiSettingsUi() {
+    async function callGeminiJson(prompt) {
       const cfg = getAiConfig();
-      const keyInput = document.getElementById("geminiKeyInput");
-      const modelSelect = document.getElementById("geminiModelSelect");
-      const statusEl = document.getElementById("aiKeyStatus");
-      if (!keyInput || !modelSelect || !statusEl) return;
-      keyInput.value = cfg.apiKey;
-      modelSelect.value = cfg.model;
-      statusEl.textContent = cfg.apiKey
-        ? `Connected (${cfg.model}) — live AI lessons enabled.`
-        : "No key saved — using built-in study generator until you add a key.";
+      if (!cfg.apiKey) return null;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+      const data = await res.json();
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      return JSON.parse(rawText);
     }
 
-    document.getElementById("saveAiKeyBtn").onclick = () => {
+    function applyOwlColors(owlHex, bgHex) {
+      selectedOwlColor = owlHex || "#1e3a8a";
+      selectedBgColor = bgHex || "#e0ecff";
+      document.documentElement.style.setProperty("--owl-color", selectedOwlColor);
+      document.documentElement.style.setProperty("--owl-bg", selectedBgColor);
+      document.querySelectorAll(".owl-body").forEach(el => {
+        el.setAttribute("fill", selectedOwlColor);
+        el.style.fill = selectedOwlColor;
+      });
+      document.querySelectorAll(".avatar-circle").forEach(el => {
+        el.style.backgroundColor = selectedBgColor;
+      });
+    }
+
+    document.getElementById("owlColorPicker").addEventListener("input", (e) => {
+      applyOwlColors(e.target.value, selectedBgColor);
+    });
+
+    document.getElementById("bgColorPicker").addEventListener("input", (e) => {
+      applyOwlColors(selectedOwlColor, e.target.value);
+    });
+
+    const themeBtn = document.getElementById("themeBtn");
+    function applyTheme(dark) {
+      document.body.classList.toggle("dark", Boolean(dark));
+      themeBtn.textContent = dark ? "☀️ Light" : "🌙 Dark";
+      localStorage.setItem("questra_dark", dark ? "1" : "0");
+    }
+    applyTheme(localStorage.getItem("questra_dark") === "1");
+    themeBtn.addEventListener("click", () => {
+      applyTheme(!document.body.classList.contains("dark"));
+    });
+
+    function getAccountsMap() {
+      try {
+        const raw = localStorage.getItem("questra_accounts");
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAccountsMap(map) {
+      localStorage.setItem("questra_accounts", JSON.stringify(map));
+    }
+
+    function getActiveUsername() {
+      return localStorage.getItem("questra_active_user") || "";
+    }
+
+    function setActiveUsername(username) {
+      if (username) {
+        localStorage.setItem("questra_active_user", username);
+      } else {
+        localStorage.removeItem("questra_active_user");
+      }
+    }
+
+    function getUser() {
+      const username = getActiveUsername();
+      if (!username) return null;
+      const accounts = getAccountsMap();
+      return accounts[username] || null;
+    }
+
+    function saveUser(user) {
+      if (!user || !user.username) return;
+      const accounts = getAccountsMap();
+      accounts[user.username] = user;
+      saveAccountsMap(accounts);
+    }
+
+    // Sign In / Sign Up tab toggle
+    document.getElementById("showSignUpTab").addEventListener("click", () => {
+      document.getElementById("showSignUpTab").classList.add("active");
+      document.getElementById("showSignInTab").classList.remove("active");
+      document.getElementById("signUpForm").classList.remove("hidden");
+      document.getElementById("signInForm").classList.add("hidden");
+      document.getElementById("loginErrorMsg").classList.add("hidden");
+    });
+
+    document.getElementById("showSignInTab").addEventListener("click", () => {
+      document.getElementById("showSignInTab").classList.add("active");
+      document.getElementById("showSignUpTab").classList.remove("active");
+      document.getElementById("signInForm").classList.remove("hidden");
+      document.getElementById("signUpForm").classList.add("hidden");
+      document.getElementById("signupErrorMsg").classList.add("hidden");
+    });
+
+    function getFallbackSchoolsForState(stateName) {
+      return [
+        `${stateName} Central High School`,
+        `${stateName} STEM & Academy High School`,
+        `${stateName} Northside Preparatory School`,
+        `${stateName} Valley Regional School`,
+        `${stateName} Metro Collegiate School`
+      ];
+    }
+
+    async function populateSchoolsForState(stateName) {
+      const schoolSelect = document.getElementById("schoolSelect");
+      const statusEl = document.getElementById("schoolResearchStatus");
+      if (!stateName) {
+        schoolSelect.innerHTML = `<option value="">Choose a state first...</option>`;
+        schoolSelect.disabled = true;
+        statusEl.textContent = "Select a state so AI can find schools and tailor Questra to your school.";
+        return;
+      }
+
+      schoolSelect.disabled = true;
+      schoolSelect.innerHTML = `<option value="">Finding schools in ${stateName}...</option>`;
+      statusEl.textContent = `Finding schools in ${stateName}...`;
+
+      let schools = [];
+      try {
+        const result = await callGeminiJson(
+          `List 8 real schools (high schools, middle/high schools, or colleges) in ${stateName}, US. Return ONLY JSON: {"schools":["School Name 1","School Name 2"]}`
+        );
+        if (result && Array.isArray(result.schools) && result.schools.length > 0) {
+          schools = result.schools.map(s => String(s).trim()).filter(Boolean);
+        }
+      } catch (err) {
+        console.warn("School lookup fallback:", err);
+      }
+
+      if (schools.length === 0) {
+        schools = getFallbackSchoolsForState(stateName);
+      }
+
+      schoolSelect.innerHTML =
+        `<option value="">Select your school...</option>` +
+        schools.map(s => `<option value="${s.replace(/"/g, "&quot;")}">${s}</option>`).join("");
+      schoolSelect.disabled = false;
+      statusEl.textContent = `Loaded ${schools.length} schools in ${stateName}. Pick your school next.`;
+    }
+
+    async function researchSelectedSchool(schoolName, stateName, grade) {
+      const statusEl = document.getElementById("schoolResearchStatus");
+      if (!schoolName) {
+        currentSchoolResearch = null;
+        return;
+      }
+      statusEl.textContent = `Researching ${schoolName} (${stateName}) for ${grade} grade courses...`;
+
+      let research = null;
+      try {
+        research = await callGeminiJson(
+          `Research ${schoolName} in ${stateName} for a ${grade} grade student. Return ONLY JSON: {"summary":"1-2 sentence overview of academics/programs","suggestedCourses":[{"id":"slug","name":"Course Name","subject":"Science|Math|History|English|Language","icon":"📘","inSchool":true}]}`
+        );
+      } catch (err) {
+        console.warn("School research fallback:", err);
+      }
+
+      if (!research || !Array.isArray(research.suggestedCourses) || research.suggestedCourses.length === 0) {
+        research = {
+          summary: `${schoolName} in ${stateName} supports core academics and honors/AP tracks for ${grade} grade.`,
+          suggestedCourses: DEFAULT_CATALOG.map((c, idx) => ({
+            ...c,
+            id: `${c.id}-${idx}`,
+            name: `${c.name}`
+          }))
+        };
+      } else {
+        research.suggestedCourses = research.suggestedCourses.map((c, idx) => ({
+          id: c.id || `ai-course-${idx}`,
+          name: c.name || "Core Course",
+          subject: ["Science", "Math", "History", "English", "Language"].includes(c.subject) ? c.subject : "Science",
+          icon: c.icon || "📘",
+          inSchool: c.inSchool !== false
+        }));
+      }
+
+      currentSchoolResearch = research;
+      statusEl.textContent = `Ready: ${research.summary}`;
+    }
+
+    document.getElementById("stateInput").addEventListener("change", (e) => {
+      currentSchoolResearch = null;
+      populateSchoolsForState(e.target.value);
+    });
+
+    document.getElementById("schoolSelect").addEventListener("change", (e) => {
+      const stateName = document.getElementById("stateInput").value;
+      researchSelectedSchool(e.target.value, stateName, document.getElementById("gradeInput").value);
+    });
+
+    function initAiSettingsUi() {
+      const cfg = getAiConfig();
+      document.getElementById("geminiKeyInput").value = cfg.apiKey;
+      document.getElementById("geminiModelSelect").value = cfg.model;
+      document.getElementById("aiKeyStatus").textContent = cfg.apiKey
+        ? `Connected (${cfg.model}) — live AI enabled.`
+        : "No API key saved yet — smart local fallback active until you add a key.";
+    }
+
+    document.getElementById("saveAiKeyBtn").addEventListener("click", () => {
       const key = document.getElementById("geminiKeyInput").value.trim();
       const model = document.getElementById("geminiModelSelect").value;
       localStorage.setItem("questra_gemini_key", key);
       localStorage.setItem("questra_gemini_model", model);
       initAiSettingsUi();
-    };
-
-    document.getElementById("owlColorPicker").addEventListener("input", (e) => {
-      selectedOwlColor = e.target.value;
-      document.documentElement.style.setProperty("--owl-color", selectedOwlColor);
     });
-
-    document.getElementById("bgColorPicker").addEventListener("input", (e) => {
-      selectedBgColor = e.target.value;
-      document.documentElement.style.setProperty("--owl-bg", selectedBgColor);
-    });
-
-    const themeBtn = document.getElementById("themeBtn");
-    function applyTheme(dark) {
-      document.body.classList.toggle("dark", dark);
-      themeBtn.textContent = dark ? "☀️ Light" : "🌙 Dark";
-      localStorage.setItem("questra_dark", dark ? "1" : "0");
-    }
-    applyTheme(localStorage.getItem("questra_dark") === "1");
-    themeBtn.onclick = () => applyTheme(!document.body.classList.contains("dark"));
-
-    function getUser() {
-      const saved = localStorage.getItem("questra_user");
-      return saved ? JSON.parse(saved) : null;
-    }
-
-    function saveUser(user) {
-      localStorage.setItem("questra_user", JSON.stringify(user));
-    }
 
     function getTierInfo(energy) {
       let idx = 0;
@@ -924,12 +1182,28 @@
       return lessons;
     }
 
+    function getActiveCatalog(user) {
+      const researched = user?.schoolResearch?.suggestedCourses;
+      if (Array.isArray(researched) && researched.length > 0) {
+        const extras = DEFAULT_CATALOG.filter(d => !d.inSchool);
+        return [...researched, ...extras];
+      }
+      return DEFAULT_CATALOG;
+    }
+
     function renderProfile(user) {
-      document.documentElement.style.setProperty("--owl-color", user.color || "#1e3a8a");
-      document.documentElement.style.setProperty("--owl-bg", user.bgColor || "#e0ecff");
+      applyOwlColors(user.color || "#1e3a8a", user.bgColor || "#e0ecff");
       document.getElementById("profileName").textContent = user.name || "Explorer";
       document.getElementById("profileMeta").textContent =
-        `${user.grade} Grade · ${user.school || "School not set"} · Age ${user.age || "—"}`;
+        `@${user.username} · ${user.grade} Grade · ${user.school || "School not set"}${user.state ? ", " + user.state : ""}`;
+      document.getElementById("profileSchoolSummary").textContent =
+        user.schoolResearch?.summary || "";
+      document.getElementById("classesSchoolSubtitle").textContent =
+        user.school ? `Classes for ${user.school} (${user.grade} Grade).` : "Classes tailored to your grade.";
+      document.getElementById("scheduleSchoolNote").textContent =
+        user.school
+          ? `Course planning for ${user.school}${user.state ? " (" + user.state + ")" : ""} · ${user.schoolResearch?.summary || "Ready for AI course suggestions."}`
+          : "Course planning tailored to your school will appear here.";
 
       const energy = user.energy || 0;
       const { number, current, next } = getTierInfo(energy);
@@ -949,7 +1223,7 @@
     function renderClassesList() {
       const user = getUser();
       const list = document.getElementById("myClassesList");
-      const classes = user.classes || [];
+      const classes = user?.classes || [];
       if (classes.length === 0) {
         list.innerHTML = `<p style="text-align:center; padding:12px 0;">No classes yet—tap <strong>+ Add Class</strong> above!</p>`;
         return;
@@ -983,10 +1257,9 @@
       if (goal.type === "Study Goal") {
         const datePart = goal.examDate ? `Exam: ${goal.examDate}` : "No exam date set";
         return `Study Goal · ${datePart} · ${doneCount}/${goal.lessons.length} days done`;
-      } else {
-        const datePart = goal.masteryDate ? `Mastery: ${goal.masteryDate}` : "No mastery date set";
-        return `Learning Goal · ${datePart} · ${doneCount}/${goal.lessons.length} days done`;
       }
+      const datePart = goal.masteryDate ? `Mastery: ${goal.masteryDate}` : "No mastery date set";
+      return `Learning Goal · ${datePart} · ${doneCount}/${goal.lessons.length} days done`;
     }
 
     window.openClassDetail = function(classId) {
@@ -1050,7 +1323,7 @@
         const unlocked = i === 0 || goal.lessons[i - 1].done || l.done;
         const stateClass = l.done ? "done" : (unlocked ? "unlocked" : "");
         return `
-          <button class="path-node ${stateClass} ${offset}" onclick="openFullLesson(${i})">
+          <button class="path-node ${stateClass} ${offset}" onclick="openFullLesson(${i})" type="button">
             <span style="font-size:1rem;">${l.done ? "✓" : l.emoji}</span>
             <span style="font-size:0.68rem;">${l.title}</span>
             <span style="font-size:0.6rem; opacity:0.85;">${l.dateLabel || ""}</span>
@@ -1087,46 +1360,26 @@
       return { summary, questions };
     }
 
-    async function generateLessonWithAi(cls, goal, lesson) {
-      const cfg = getAiConfig();
-      if (!cfg.apiKey) {
-        return buildFallbackLesson(cls, goal, lesson);
-      }
-
+    async function generateLessonWithAi(cls, goal, lesson, user) {
       const topic = goal.unitDescription || goal.goalDescription || goal.name;
       const prompt = [
-        `You are Ollie, a helpful study coach for a student in ${cls.name} (${cls.subject}).`,
+        `You are Ollie, a helpful study coach for a ${user.grade} grade student at ${user.school || "their school"} in ${cls.name} (${cls.subject}).`,
         `Goal Type: ${goal.type}. Goal Name: ${goal.name}.`,
         `Topic/Notes: ${topic}.`,
         `Session: ${lesson.title} (${lesson.dateLabel || "Daily"}).`,
-        `Return ONLY valid JSON with this exact shape:`,
-        `{"summary":"2-3 sentence clear mini-lesson","questions":[{"q":"question text","options":["opt A","opt B","opt C","opt D"],"correct":0}]}`,
-        `Include 2 or 3 clear multiple-choice questions. "correct" must be the 0-based index of the right option.`
+        `Return ONLY valid JSON: {"summary":"2-3 sentence mini-lesson","questions":[{"q":"question","options":["A","B","C","D"],"correct":0}]}`,
+        `Provide 2 or 3 multiple-choice questions with 0-based "correct" index.`
       ].join("\n");
 
       try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: "application/json" }
-            })
-          }
-        );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        const parsed = JSON.parse(rawText);
-        if (!parsed.summary || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
-          throw new Error("Invalid AI JSON structure");
+        const parsed = await callGeminiJson(prompt);
+        if (!parsed || !parsed.summary || !Array.isArray(parsed.questions)) {
+          return buildFallbackLesson(cls, goal, lesson);
         }
         const validQuestions = parsed.questions.filter(
           item => typeof item.q === "string" && Array.isArray(item.options) && item.options.length >= 2 && typeof item.correct === "number"
         );
-        if (validQuestions.length === 0) throw new Error("No valid questions");
+        if (validQuestions.length === 0) return buildFallbackLesson(cls, goal, lesson);
         return { summary: parsed.summary, questions: validQuestions };
       } catch (err) {
         console.warn("Falling back to local lesson:", err);
@@ -1146,7 +1399,7 @@
 
       const container = document.getElementById("fullQuizChoices");
       container.innerHTML = current.options.map((opt, idx) => `
-        <button class="option-btn" onclick="selectLessonOption(${idx})">${opt}</button>
+        <button class="option-btn" onclick="selectLessonOption(${idx})" type="button">${opt}</button>
       `).join("");
     }
 
@@ -1192,7 +1445,7 @@
       document.getElementById("fullQuizArea").classList.add("hidden");
       document.getElementById("lessonFullscreen").classList.remove("hidden");
 
-      const content = await generateLessonWithAi(cls, goal, lesson);
+      const content = await generateLessonWithAi(cls, goal, lesson, user);
       lessonQueue = content.questions.map(q => ({ ...q, isRetry: false }));
 
       document.getElementById("fullLessonSummary").textContent = content.summary;
@@ -1204,16 +1457,16 @@
       openStudyPath(activeGoalId);
     }
 
-    document.getElementById("exitFullLessonBtn").onclick = closeFullLesson;
-    document.getElementById("cancelFullLessonBtn").onclick = closeFullLesson;
+    document.getElementById("exitFullLessonBtn").addEventListener("click", closeFullLesson);
+    document.getElementById("cancelFullLessonBtn").addEventListener("click", closeFullLesson);
 
-    document.getElementById("beginFullQuizBtn").onclick = () => {
+    document.getElementById("beginFullQuizBtn").addEventListener("click", () => {
       document.getElementById("fullLessonIntro").classList.add("hidden");
       document.getElementById("fullQuizArea").classList.remove("hidden");
       renderCurrentQueueQuestion();
-    };
+    });
 
-    document.getElementById("fullNextBtn").onclick = () => {
+    document.getElementById("fullNextBtn").addEventListener("click", () => {
       if (lessonQueue.length > 0) {
         renderCurrentQueueQuestion();
         return;
@@ -1229,10 +1482,10 @@
         renderProfile(user);
       }
       closeFullLesson();
-    };
+    });
 
     // Study Goal modal controls
-    document.getElementById("createStudyGoalBtn").onclick = () => {
+    document.getElementById("createStudyGoalBtn").addEventListener("click", () => {
       document.getElementById("studyGoalNameInput").value = "";
       document.getElementById("examDateInput").value = "";
       document.getElementById("studyGoalFileInput").value = "";
@@ -1240,10 +1493,11 @@
       pendingStudyFileName = null;
       document.getElementById("studyGoalFileName").textContent = "No specific file chosen yet.";
       document.getElementById("createStudyGoalModal").classList.remove("hidden");
-    };
+    });
 
-    document.getElementById("closeStudyGoalModalBtn").onclick = () =>
-      document.getElementById("createStudyGoalModal").classList.add("hidden");
+    document.getElementById("closeStudyGoalModalBtn").addEventListener("click", () =>
+      document.getElementById("createStudyGoalModal").classList.add("hidden")
+    );
 
     document.getElementById("studyGoalFileInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
@@ -1252,7 +1506,7 @@
         pendingStudyFileName ? `Selected: ${pendingStudyFileName}` : "No specific file chosen yet.";
     });
 
-    document.getElementById("confirmStudyGoalBtn").onclick = () => {
+    document.getElementById("confirmStudyGoalBtn").addEventListener("click", () => {
       const name = document.getElementById("studyGoalNameInput").value.trim() || "Study Goal";
       const examDate = document.getElementById("examDateInput").value;
       const unitDescription = document.getElementById("unitDescInput").value.trim();
@@ -1275,20 +1529,21 @@
       document.getElementById("createStudyGoalModal").classList.add("hidden");
       openClassDetail(activeClassId);
       renderClassesList();
-    };
+    });
 
     // Learning Goal modal controls
-    document.getElementById("createLearningGoalBtn").onclick = () => {
+    document.getElementById("createLearningGoalBtn").addEventListener("click", () => {
       document.getElementById("learningGoalNameInput").value = "";
       document.getElementById("masteryDateInput").value = "";
       document.getElementById("learningGoalDescInput").value = "";
       document.getElementById("createLearningGoalModal").classList.remove("hidden");
-    };
+    });
 
-    document.getElementById("closeLearningGoalModalBtn").onclick = () =>
-      document.getElementById("createLearningGoalModal").classList.add("hidden");
+    document.getElementById("closeLearningGoalModalBtn").addEventListener("click", () =>
+      document.getElementById("createLearningGoalModal").classList.add("hidden")
+    );
 
-    document.getElementById("confirmLearningGoalBtn").onclick = () => {
+    document.getElementById("confirmLearningGoalBtn").addEventListener("click", () => {
       const name = document.getElementById("learningGoalNameInput").value.trim() || "Learning Goal";
       const masteryDate = document.getElementById("masteryDateInput").value;
       const goalDescription = document.getElementById("learningGoalDescInput").value.trim();
@@ -1310,15 +1565,16 @@
       document.getElementById("createLearningGoalModal").classList.add("hidden");
       openClassDetail(activeClassId);
       renderClassesList();
-    };
+    });
 
     function renderCatalog() {
       const query = document.getElementById("classSearchInput").value.trim().toLowerCase();
       const user = getUser();
-      const ownedIds = (user.classes || []).map(c => c.id);
+      const catalog = getActiveCatalog(user);
+      const ownedIds = (user?.classes || []).map(c => c.id);
       const list = document.getElementById("catalogList");
 
-      const filtered = CLASS_CATALOG.filter(c => {
+      const filtered = catalog.filter(c => {
         if (filterScope === "school" && !c.inSchool) return false;
         if (filterScope === "extra" && c.inSchool) return false;
         if (filterScope === "school" && filterSubject !== "All" && c.subject !== filterSubject) return false;
@@ -1339,7 +1595,7 @@
               <strong>${c.icon} ${c.name}</strong>
               <div style="font-size:0.78rem; color:var(--muted);">${c.subject}</div>
             </div>
-            <button class="small-btn" ${added ? "disabled style='opacity:0.5;'" : ""} onclick="addClass('${c.id}')">
+            <button class="small-btn" ${added ? "disabled style='opacity:0.5;'" : ""} onclick="addClass('${c.id}')" type="button">
               ${added ? "Added" : "+ Add"}
             </button>
           </div>
@@ -1349,7 +1605,8 @@
 
     window.addClass = function(classId) {
       const user = getUser();
-      const cls = CLASS_CATALOG.find(c => c.id === classId);
+      const catalog = getActiveCatalog(user);
+      const cls = catalog.find(c => c.id === classId);
       if (!cls) return;
       user.classes = user.classes || [];
       if (!user.classes.some(c => c.id === classId)) {
@@ -1360,36 +1617,36 @@
       renderClassesList();
     };
 
-    document.getElementById("openAddClassBtn").onclick = () => {
+    document.getElementById("openAddClassBtn").addEventListener("click", () => {
       document.getElementById("addClassModal").classList.remove("hidden");
       renderCatalog();
-    };
-    document.getElementById("closeAddClassBtn").onclick = () => {
+    });
+    document.getElementById("closeAddClassBtn").addEventListener("click", () => {
       document.getElementById("addClassModal").classList.add("hidden");
-    };
+    });
     document.getElementById("classSearchInput").addEventListener("input", renderCatalog);
 
     document.querySelectorAll("#schoolFilterChips .chip").forEach(chip => {
-      chip.onclick = () => {
+      chip.addEventListener("click", () => {
         document.querySelectorAll("#schoolFilterChips .chip").forEach(c => c.classList.remove("active"));
         chip.classList.add("active");
         filterScope = chip.dataset.filter;
         document.getElementById("subjectFilterChips").classList.toggle("hidden", filterScope !== "school");
         renderCatalog();
-      };
+      });
     });
 
     document.querySelectorAll("#subjectFilterChips .chip").forEach(chip => {
-      chip.onclick = () => {
+      chip.addEventListener("click", () => {
         document.querySelectorAll("#subjectFilterChips .chip").forEach(c => c.classList.remove("active"));
         chip.classList.add("active");
         filterSubject = chip.dataset.subject;
         renderCatalog();
-      };
+      });
     });
 
-    document.getElementById("backToClassesBtn").onclick = () => showTab("classes");
-    document.getElementById("backToClassDetailBtn").onclick = () => openClassDetail(activeClassId);
+    document.getElementById("backToClassesBtn").addEventListener("click", () => showTab("classes"));
+    document.getElementById("backToClassDetailBtn").addEventListener("click", () => openClassDetail(activeClassId));
 
     document.getElementById("uploadContentInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
@@ -1403,53 +1660,121 @@
       }
     });
 
-    document.getElementById("createTestMeBtn").onclick = () => {
-      alert("Test Me mode is next! You'll be able to pick Instant Feedback or True Testing mode.");
-    };
+    document.getElementById("createTestMeBtn").addEventListener("click", () => {
+      alert("Test Me mode is coming up next! You'll pick between Instant Feedback and True Testing mode.");
+    });
 
     function bootApp(user) {
-      document.getElementById("signupView").classList.add("hidden");
+      document.getElementById("authView").classList.add("hidden");
       document.getElementById("mainApp").classList.remove("hidden");
       document.getElementById("navBar").classList.remove("hidden");
       renderProfile(user);
       renderClassesList();
       initAiSettingsUi();
+      showTab("profile");
     }
 
-    const existing = getUser();
-    if (existing) bootApp(existing);
+    function showAuthScreen() {
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("navBar").classList.add("hidden");
+      document.getElementById("authView").classList.remove("hidden");
+      applyOwlColors(selectedOwlColor, selectedBgColor);
+    }
 
-    document.getElementById("saveAccountBtn").onclick = () => {
-      const user = {
-        name: document.getElementById("nameInput").value.trim() || "Explorer",
+    const existingUser = getUser();
+    if (existingUser) {
+      bootApp(existingUser);
+    } else {
+      showAuthScreen();
+    }
+
+    // Sign In handler
+    document.getElementById("signInBtn").addEventListener("click", () => {
+      const username = document.getElementById("loginUsernameInput").value.trim().toLowerCase();
+      const password = document.getElementById("loginPasswordInput").value;
+      const errEl = document.getElementById("loginErrorMsg");
+      const accounts = getAccountsMap();
+      const account = accounts[username];
+
+      if (!username || !password) {
+        errEl.textContent = "Please enter both username and password.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!account || account.password !== password) {
+        errEl.textContent = "Username or password does not match any saved account.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      setActiveUsername(username);
+      bootApp(account);
+    });
+
+    // Sign Up handler
+    document.getElementById("saveAccountBtn").addEventListener("click", () => {
+      const username = document.getElementById("signupUsernameInput").value.trim().toLowerCase();
+      const password = document.getElementById("signupPasswordInput").value;
+      const stateVal = document.getElementById("stateInput").value;
+      const schoolVal = document.getElementById("schoolSelect").value;
+      const errEl = document.getElementById("signupErrorMsg");
+      const accounts = getAccountsMap();
+
+      if (!username || !password) {
+        errEl.textContent = "Please create a username and password.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (accounts[username]) {
+        errEl.textContent = "That username is already taken. Try another or switch to Sign In.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!stateVal || !schoolVal) {
+        errEl.textContent = "Please select your state and choose your school.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      const newUser = {
+        username,
+        password,
+        name: document.getElementById("nameInput").value.trim() || username,
         grade: document.getElementById("gradeInput").value,
         age: document.getElementById("ageInput").value.trim(),
-        school: document.getElementById("schoolInput").value.trim(),
+        state: stateVal,
+        school: schoolVal,
+        schoolResearch: currentSchoolResearch,
         color: selectedOwlColor,
         bgColor: selectedBgColor,
         energy: 0,
         classes: []
       };
-      saveUser(user);
-      bootApp(user);
-    };
 
-    document.getElementById("addEnergyBtn").onclick = () => {
+      saveUser(newUser);
+      setActiveUsername(username);
+      bootApp(newUser);
+    });
+
+    document.getElementById("addEnergyBtn").addEventListener("click", () => {
       const user = getUser();
+      if (!user) return;
       user.energy = (user.energy || 0) + 25;
       saveUser(user);
       renderProfile(user);
-    };
+    });
 
-    document.getElementById("resetAccountBtn").onclick = () => {
-      if (confirm("Go back to edit/reset your account?")) {
-        localStorage.removeItem("questra_user");
-        location.reload();
-      }
-    };
+    document.getElementById("switchAccountBtn").addEventListener("click", () => {
+      setActiveUsername("");
+      document.getElementById("loginUsernameInput").value = "";
+      document.getElementById("loginPasswordInput").value = "";
+      showAuthScreen();
+    });
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.onclick = () => showTab(btn.dataset.tab);
+      btn.addEventListener("click", () => showTab(btn.dataset.tab));
     });
   </script>
 </body>
