@@ -347,14 +347,14 @@
     }
 
     .path-node {
-      width: 78px;
-      height: 78px;
+      width: 84px;
+      height: 84px;
       border-radius: 50%;
       border: 4px solid var(--border);
       background: var(--accent-soft);
       color: var(--text);
       font-weight: 800;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -363,6 +363,7 @@
       cursor: pointer;
       box-shadow: 0 6px 0 var(--border);
       text-align: center;
+      padding: 4px;
     }
 
     .path-node.unlocked {
@@ -599,7 +600,7 @@
             </div>
           </div>
           <p id="pathExtraInfo" style="margin-top:10px; font-size:0.85rem;"></p>
-          <p style="font-size:0.85rem;">Tap any session below to preview it. Energy is only earned once you complete a session.</p>
+          <p style="font-size:0.85rem;">One lesson per day—AI lessons will populate each day in the next phase. Tap a day to preview.</p>
           <div class="path-wrap" id="studyPathNodes"></div>
         </div>
       </section>
@@ -681,6 +682,9 @@
       <label for="masteryDateInput">Date of Mastery</label>
       <input id="masteryDateInput" type="date" />
 
+      <label for="learningGoalDescInput">Describe What This Goal Is</label>
+      <textarea id="learningGoalDescInput" placeholder="e.g., Speak and understand everyday greetings, ordering food, and travel phrases..."></textarea>
+
       <button class="primary-btn" id="confirmLearningGoalBtn">Create Learning Goal</button>
     </div>
   </div>
@@ -689,13 +693,14 @@
   <div class="modal-backdrop hidden" id="sessionModal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 id="sessionModalTitle" style="margin:0;">Session</h3>
+        <h3 id="sessionModalTitle" style="margin:0;">Day 1 Lesson</h3>
         <button class="icon-btn" id="closeSessionModalBtn">✕</button>
       </div>
-      <p style="margin-top:10px;">
-        Actual AI quizzes, flashcards, hints, and practice questions will launch right inside this screen in Phase 4!
+      <p id="sessionModalDate" style="margin-top:6px; font-size:0.85rem;"></p>
+      <p>
+        AI will generate this day's lesson content, practice questions, and hints when we wire up AI in the next phase!
       </p>
-      <button class="primary-btn" id="markSessionDoneBtn">Mark Session Complete (+25 Energy)</button>
+      <button class="primary-btn" id="markSessionDoneBtn">Mark Day Complete (+25 Energy)</button>
       <button class="secondary-btn" id="closeSessionCancelBtn">Close Without Completing</button>
     </div>
   </div>
@@ -780,6 +785,35 @@
       return { number: idx + 1, current: TIERS[idx], next: TIERS[idx + 1] };
     }
 
+    function buildDailyLessons(targetDateStr, defaultDays = 5) {
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+
+      let totalDays = defaultDays;
+      if (targetDateStr) {
+        const [y, m, d] = targetDateStr.split("-").map(Number);
+        if (y && m && d) {
+          const target = new Date(y, m - 1, d);
+          const diff = Math.round((target - start) / (1000 * 60 * 60 * 24)) + 1;
+          totalDays = Math.min(Math.max(diff, 1), 30);
+        }
+      }
+
+      const lessons = [];
+      for (let i = 0; i < totalDays; i++) {
+        const dayDate = new Date(start);
+        dayDate.setDate(start.getDate() + i);
+        const label = dayDate.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        lessons.push({
+          title: `Day ${i + 1}`,
+          dateLabel: label,
+          emoji: i === totalDays - 1 ? "🏆" : "📘",
+          done: false
+        });
+      }
+      return lessons;
+    }
+
     function renderProfile(user) {
       document.documentElement.style.setProperty("--owl-color", user.color || "#1e3a8a");
       document.documentElement.style.setProperty("--owl-bg", user.bgColor || "#e0ecff");
@@ -838,10 +872,10 @@
       const doneCount = goal.lessons.filter(l => l.done).length;
       if (goal.type === "Study Goal") {
         const datePart = goal.examDate ? `Exam: ${goal.examDate}` : "No exam date set";
-        return `Study Goal · ${datePart} · ${doneCount}/${goal.lessons.length} done`;
+        return `Study Goal · ${datePart} · ${doneCount}/${goal.lessons.length} days done`;
       } else {
-        const datePart = goal.masteryDate ? `Mastery Target: ${goal.masteryDate}` : "No mastery date set";
-        return `Learning Goal · ${datePart} · ${doneCount}/${goal.lessons.length} done`;
+        const datePart = goal.masteryDate ? `Mastery: ${goal.masteryDate}` : "No mastery date set";
+        return `Learning Goal · ${datePart} · ${doneCount}/${goal.lessons.length} days done`;
       }
     }
 
@@ -898,17 +932,18 @@
         document.getElementById("pathMeta").textContent =
           `Learning Goal · ${goal.masteryDate ? "Date of Mastery: " + goal.masteryDate : "Mastery Date not set"}`;
         document.getElementById("pathExtraInfo").textContent =
-          "Focused on steady topic mastery.";
+          goal.goalDescription ? `Goal: ${goal.goalDescription}` : "No goal description added yet.";
       }
 
       document.getElementById("studyPathNodes").innerHTML = goal.lessons.map((l, i) => {
-        const offset = i % 2 === 1 ? "offset-right" : (i === 2 ? "offset-left" : "");
+        const offset = i % 2 === 1 ? "offset-right" : (i % 4 === 2 ? "offset-left" : "");
         const unlocked = i === 0 || goal.lessons[i - 1].done || l.done;
         const stateClass = l.done ? "done" : (unlocked ? "unlocked" : "");
         return `
           <button class="path-node ${stateClass} ${offset}" onclick="openSessionModal(${i})">
-            <span style="font-size:1.1rem;">${l.done ? "✓" : l.emoji}</span>
-            <span style="font-size:0.65rem;">${l.title}</span>
+            <span style="font-size:1rem;">${l.done ? "✓" : l.emoji}</span>
+            <span style="font-size:0.68rem;">${l.title}</span>
+            <span style="font-size:0.6rem; opacity:0.85;">${l.dateLabel || ""}</span>
           </button>
         `;
       }).join("");
@@ -924,8 +959,10 @@
       const lesson = goal.lessons[idx];
 
       document.getElementById("sessionModalTitle").textContent = `${lesson.emoji} ${lesson.title}`;
+      document.getElementById("sessionModalDate").textContent =
+        lesson.dateLabel ? `Scheduled for ${lesson.dateLabel}` : "";
       document.getElementById("markSessionDoneBtn").textContent =
-        lesson.done ? "Already Completed ✓" : "Mark Session Complete (+25 Energy)";
+        lesson.done ? "Already Completed ✓" : "Mark Day Complete (+25 Energy)";
       document.getElementById("markSessionDoneBtn").disabled = lesson.done;
       document.getElementById("sessionModal").classList.remove("hidden");
     };
@@ -988,12 +1025,7 @@
         examDate,
         unitDescription,
         attachedFile: pendingStudyFileName,
-        lessons: [
-          { title: "Pre-Quiz", emoji: "🔎", done: false },
-          { title: "Lesson 1", emoji: "📘", done: false },
-          { title: "Lesson 2", emoji: "🧩", done: false },
-          { title: "Mock Exam", emoji: "🏆", done: false }
-        ]
+        lessons: buildDailyLessons(examDate, 5)
       });
       saveUser(user);
       document.getElementById("createStudyGoalModal").classList.add("hidden");
@@ -1005,6 +1037,7 @@
     document.getElementById("createLearningGoalBtn").onclick = () => {
       document.getElementById("learningGoalNameInput").value = "";
       document.getElementById("masteryDateInput").value = "";
+      document.getElementById("learningGoalDescInput").value = "";
       document.getElementById("createLearningGoalModal").classList.remove("hidden");
     };
 
@@ -1014,6 +1047,7 @@
     document.getElementById("confirmLearningGoalBtn").onclick = () => {
       const name = document.getElementById("learningGoalNameInput").value.trim() || "Learning Goal";
       const masteryDate = document.getElementById("masteryDateInput").value;
+      const goalDescription = document.getElementById("learningGoalDescInput").value.trim();
       const user = getUser();
       const cls = (user.classes || []).find(c => c.id === activeClassId);
       if (!cls) return;
@@ -1025,157 +1059,9 @@
         type: "Learning Goal",
         icon: "🌱",
         masteryDate,
-        lessons: [
-          { title: "Foundations", emoji: "🌱", done: false },
-          { title: "Practice 1", emoji: "📘", done: false },
-          { title: "Practice 2", emoji: "🧩", done: false },
-          { title: "Mastery Check", emoji: "🌟", done: false }
-        ]
+        goalDescription,
+        lessons: buildDailyLessons(masteryDate, 7)
       });
       saveUser(user);
       document.getElementById("createLearningGoalModal").classList.add("hidden");
       openClassDetail(activeClassId);
-      renderClassesList();
-    };
-
-    function renderCatalog() {
-      const query = document.getElementById("classSearchInput").value.trim().toLowerCase();
-      const user = getUser();
-      const ownedIds = (user.classes || []).map(c => c.id);
-      const list = document.getElementById("catalogList");
-
-      const filtered = CLASS_CATALOG.filter(c => {
-        if (filterScope === "school" && !c.inSchool) return false;
-        if (filterScope === "extra" && c.inSchool) return false;
-        if (filterScope === "school" && filterSubject !== "All" && c.subject !== filterSubject) return false;
-        if (query && !c.name.toLowerCase().includes(query) && !c.subject.toLowerCase().includes(query)) return false;
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        list.innerHTML = `<p style="text-align:center;">No matching classes found.</p>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map(c => {
-        const added = ownedIds.includes(c.id);
-        return `
-          <div class="catalog-row">
-            <div>
-              <strong>${c.icon} ${c.name}</strong>
-              <div style="font-size:0.78rem; color:var(--muted);">${c.subject}</div>
-            </div>
-            <button class="small-btn" ${added ? "disabled style='opacity:0.5;'" : ""} onclick="addClass('${c.id}')">
-              ${added ? "Added" : "+ Add"}
-            </button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.addClass = function(classId) {
-      const user = getUser();
-      const cls = CLASS_CATALOG.find(c => c.id === classId);
-      if (!cls) return;
-      user.classes = user.classes || [];
-      if (!user.classes.some(c => c.id === classId)) {
-        user.classes.push({ ...cls, goals: [], lastFile: null });
-        saveUser(user);
-      }
-      renderCatalog();
-      renderClassesList();
-    };
-
-    document.getElementById("openAddClassBtn").onclick = () => {
-      document.getElementById("addClassModal").classList.remove("hidden");
-      renderCatalog();
-    };
-    document.getElementById("closeAddClassBtn").onclick = () => {
-      document.getElementById("addClassModal").classList.add("hidden");
-    };
-    document.getElementById("classSearchInput").addEventListener("input", renderCatalog);
-
-    document.querySelectorAll("#schoolFilterChips .chip").forEach(chip => {
-      chip.onclick = () => {
-        document.querySelectorAll("#schoolFilterChips .chip").forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        filterScope = chip.dataset.filter;
-        document.getElementById("subjectFilterChips").classList.toggle("hidden", filterScope !== "school");
-        renderCatalog();
-      };
-    });
-
-    document.querySelectorAll("#subjectFilterChips .chip").forEach(chip => {
-      chip.onclick = () => {
-        document.querySelectorAll("#subjectFilterChips .chip").forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        filterSubject = chip.dataset.subject;
-        renderCatalog();
-      };
-    });
-
-    document.getElementById("backToClassesBtn").onclick = () => showTab("classes");
-    document.getElementById("backToClassDetailBtn").onclick = () => openClassDetail(activeClassId);
-
-    document.getElementById("uploadContentInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file || !activeClassId) return;
-      const user = getUser();
-      const cls = (user.classes || []).find(c => c.id === activeClassId);
-      if (cls) {
-        cls.lastFile = file.name;
-        saveUser(user);
-        document.getElementById("uploadedFileStatus").textContent = `Last class file: ${file.name}`;
-      }
-    });
-
-    document.getElementById("createTestMeBtn").onclick = () => {
-      alert("Test Me mode coming next! You'll choose between Instant Feedback and True Testing mode.");
-    };
-
-    function bootApp(user) {
-      document.getElementById("signupView").classList.add("hidden");
-      document.getElementById("mainApp").classList.remove("hidden");
-      document.getElementById("navBar").classList.remove("hidden");
-      renderProfile(user);
-      renderClassesList();
-    }
-
-    const existing = getUser();
-    if (existing) bootApp(existing);
-
-    document.getElementById("saveAccountBtn").onclick = () => {
-      const user = {
-        name: document.getElementById("nameInput").value.trim() || "Explorer",
-        grade: document.getElementById("gradeInput").value,
-        age: document.getElementById("ageInput").value.trim(),
-        school: document.getElementById("schoolInput").value.trim(),
-        color: selectedOwlColor,
-        bgColor: selectedBgColor,
-        energy: 0,
-        classes: []
-      };
-      saveUser(user);
-      bootApp(user);
-    };
-
-    document.getElementById("addEnergyBtn").onclick = () => {
-      const user = getUser();
-      user.energy = (user.energy || 0) + 25;
-      saveUser(user);
-      renderProfile(user);
-    };
-
-    document.getElementById("resetAccountBtn").onclick = () => {
-      if (confirm("Go back to edit/reset your account?")) {
-        localStorage.removeItem("questra_user");
-        location.reload();
-      }
-    };
-
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.onclick = () => showTab(btn.dataset.tab);
-    });
-  </script>
-</body>
-</html>
