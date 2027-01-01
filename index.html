@@ -630,11 +630,14 @@
           <option value="Wisconsin">Wisconsin</option><option value="Wyoming">Wyoming</option>
         </select>
 
+        <label for="schoolFilterInput">Filter Schools in Selected State</label>
+        <input id="schoolFilterInput" type="text" placeholder="Type to search (e.g., Hauppauge, Connetquot, Sachem, Islip)..." disabled />
+
         <label for="schoolSelect">What School?</label>
         <select id="schoolSelect" disabled>
           <option value="">Choose a state first...</option>
         </select>
-        <p id="schoolResearchStatus" style="margin-top:6px; font-size:0.8rem;">Select a state so AI can find schools and tailor Questra to your school.</p>
+        <p id="schoolResearchStatus" style="margin-top:6px; font-size:0.8rem;">Select a state to load schools across that state.</p>
 
         <div id="signupErrorMsg" class="error-msg hidden"></div>
         <button class="primary-btn" id="saveAccountBtn" type="button">Launch My Questra Account 🚀</button>
@@ -671,13 +674,13 @@
 
         <div class="card">
           <h3>Ollie AI Connection</h3>
-          <p style="font-size:0.85rem;">Optional: paste a Gemini API key to load schools, research school courses, and generate daily lessons. Saved in your browser only.</p>
+          <p style="font-size:0.85rem;">Optional: paste a Gemini API key to expand state school lists, research your school, and generate daily lessons. Saved in your browser only.</p>
           <label for="geminiKeyInput">Gemini API Key</label>
           <input id="geminiKeyInput" type="password" placeholder="AIza..." />
           <label for="geminiModelSelect">Model</label>
           <select id="geminiModelSelect">
+            <option value="gemini-helium">Gemini Helium (Default)</option>
             <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
-            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
             <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
           </select>
           <button class="secondary-btn" id="saveAiKeyBtn" type="button">Save AI Key</button>
@@ -890,9 +893,47 @@
       { name: "Starlight Diamond", min: 2000 }
     ];
 
+    const NY_SCHOOLS_SEED = [
+      "Hauppauge High School",
+      "Connetquot High School",
+      "Sachem High School North",
+      "Sachem High School East",
+      "Central Islip Senior High School",
+      "East Islip High School",
+      "Islip High School",
+      "Bay Shore Senior High School",
+      "West Islip Senior High School",
+      "Brentwood High School",
+      "Half Hollow Hills High School East",
+      "Half Hollow Hills High School West",
+      "Commack High School",
+      "Smithtown High School East",
+      "Smithtown High School West",
+      "Ward Melville High School",
+      "Patchogue-Medford High School",
+      "Sayville High School",
+      "Bayport-Blue Point High School",
+      "Northport High School",
+      "Huntington High School",
+      "Jericho High School",
+      "Syosset High School",
+      "Garden City High School",
+      "Great Neck South High School",
+      "Great Neck North High School",
+      "Bronx High School of Science",
+      "Stuyvesant High School",
+      "Brooklyn Technical High School",
+      "Townsend Harris High School",
+      "Scarsdale High School",
+      "Horace Greeley High School",
+      "Ithaca High School",
+      "Fairport High School",
+      "Williamsville North High School"
+    ];
+
     const DEFAULT_CATALOG = [
       { id: "ap-bio", name: "AP Biology", subject: "Science", icon: "🧬", inSchool: true },
-      { id: "reg-bio", name: "Biology", subject: "Science", icon: "🔬", inSchool: true },
+      { id: "reg-bio", name: "Living Environment / Biology", subject: "Science", icon: "🔬", inSchool: true },
       { id: "ap-chem", name: "AP Chemistry", subject: "Science", icon: "⚗️", inSchool: true },
       { id: "alg2", name: "Algebra II", subject: "Math", icon: "📐", inSchool: true },
       { id: "ap-calc", name: "AP Calculus AB", subject: "Math", icon: "∫", inSchool: true },
@@ -913,6 +954,7 @@
     let activeSessionIdx = null;
     let pendingStudyFileName = null;
     let currentSchoolResearch = null;
+    let stateSchoolOptions = [];
 
     let lessonQueue = [];
     let currentAnsweredCorrectly = false;
@@ -920,7 +962,7 @@
     function getAiConfig() {
       return {
         apiKey: localStorage.getItem("questra_gemini_key") || "",
-        model: localStorage.getItem("questra_gemini_model") || "gemini-3.8-flash"
+        model: localStorage.getItem("questra_gemini_model") || "gemini-helium"
       };
     }
 
@@ -1014,7 +1056,6 @@
       saveAccountsMap(accounts);
     }
 
-    // Sign In / Sign Up tab toggle
     document.getElementById("showSignUpTab").addEventListener("click", () => {
       document.getElementById("showSignUpTab").classList.add("active");
       document.getElementById("showSignInTab").classList.remove("active");
@@ -1032,50 +1073,76 @@
     });
 
     function getFallbackSchoolsForState(stateName) {
+      if (stateName === "New York") {
+        return [...NY_SCHOOLS_SEED];
+      }
       return [
         `${stateName} Central High School`,
-        `${stateName} STEM & Academy High School`,
-        `${stateName} Northside Preparatory School`,
-        `${stateName} Valley Regional School`,
-        `${stateName} Metro Collegiate School`
+        `${stateName} North High School`,
+        `${stateName} South High School`,
+        `${stateName} East High School`,
+        `${stateName} West High School`,
+        `${stateName} STEM & Career Academy`,
+        `${stateName} Preparatory High School`,
+        `${stateName} Valley Regional High School`,
+        `${stateName} Metro Collegiate High School`,
+        `${stateName} Community College`
       ];
+    }
+
+    function renderSchoolSelectOptions() {
+      const schoolSelect = document.getElementById("schoolSelect");
+      const filterText = document.getElementById("schoolFilterInput").value.trim().toLowerCase();
+      const matches = filterText
+        ? stateSchoolOptions.filter(s => s.toLowerCase().includes(filterText))
+        : stateSchoolOptions;
+
+      schoolSelect.innerHTML =
+        `<option value="">Select your school (${matches.length} shown)...</option>` +
+        matches.map(s => `<option value="${s.replace(/"/g, "&quot;")}">${s}</option>`).join("");
+      schoolSelect.disabled = matches.length === 0;
     }
 
     async function populateSchoolsForState(stateName) {
       const schoolSelect = document.getElementById("schoolSelect");
+      const filterInput = document.getElementById("schoolFilterInput");
       const statusEl = document.getElementById("schoolResearchStatus");
+
       if (!stateName) {
+        stateSchoolOptions = [];
+        filterInput.value = "";
+        filterInput.disabled = true;
         schoolSelect.innerHTML = `<option value="">Choose a state first...</option>`;
         schoolSelect.disabled = true;
-        statusEl.textContent = "Select a state so AI can find schools and tailor Questra to your school.";
+        statusEl.textContent = "Select a state to load schools across that state.";
         return;
       }
 
+      filterInput.disabled = true;
+      filterInput.value = "";
       schoolSelect.disabled = true;
-      schoolSelect.innerHTML = `<option value="">Finding schools in ${stateName}...</option>`;
+      schoolSelect.innerHTML = `<option value="">Loading schools in ${stateName}...</option>`;
       statusEl.textContent = `Finding schools in ${stateName}...`;
 
-      let schools = [];
+      const fallbackList = getFallbackSchoolsForState(stateName);
+      let combined = [...fallbackList];
+
       try {
         const result = await callGeminiJson(
-          `List 8 real schools (high schools, middle/high schools, or colleges) in ${stateName}, US. Return ONLY JSON: {"schools":["School Name 1","School Name 2"]}`
+          `List 35 real schools (public high schools, private high schools, and colleges) across ${stateName}, US—including diverse towns and districts. Return ONLY JSON: {"schools":["School Name 1","School Name 2"]}`
         );
         if (result && Array.isArray(result.schools) && result.schools.length > 0) {
-          schools = result.schools.map(s => String(s).trim()).filter(Boolean);
+          const aiSchools = result.schools.map(s => String(s).trim()).filter(Boolean);
+          combined = Array.from(new Set([...fallbackList, ...aiSchools]));
         }
       } catch (err) {
-        console.warn("School lookup fallback:", err);
+        console.warn("Using expanded fallback school list:", err);
       }
 
-      if (schools.length === 0) {
-        schools = getFallbackSchoolsForState(stateName);
-      }
-
-      schoolSelect.innerHTML =
-        `<option value="">Select your school...</option>` +
-        schools.map(s => `<option value="${s.replace(/"/g, "&quot;")}">${s}</option>`).join("");
-      schoolSelect.disabled = false;
-      statusEl.textContent = `Loaded ${schools.length} schools in ${stateName}. Pick your school next.`;
+      stateSchoolOptions = combined;
+      filterInput.disabled = false;
+      renderSchoolSelectOptions();
+      statusEl.textContent = `Loaded ${stateSchoolOptions.length} schools in ${stateName}. Type above to filter or pick from the dropdown.`;
     }
 
     async function researchSelectedSchool(schoolName, stateName, grade) {
@@ -1097,11 +1164,11 @@
 
       if (!research || !Array.isArray(research.suggestedCourses) || research.suggestedCourses.length === 0) {
         research = {
-          summary: `${schoolName} in ${stateName} supports core academics and honors/AP tracks for ${grade} grade.`,
+          summary: `${schoolName} in ${stateName} offers core subjects, Regents/honors/AP options, and electives for ${grade} grade.`,
           suggestedCourses: DEFAULT_CATALOG.map((c, idx) => ({
             ...c,
             id: `${c.id}-${idx}`,
-            name: `${c.name}`
+            name: c.name
           }))
         };
       } else {
@@ -1123,6 +1190,8 @@
       populateSchoolsForState(e.target.value);
     });
 
+    document.getElementById("schoolFilterInput").addEventListener("input", renderSchoolSelectOptions);
+
     document.getElementById("schoolSelect").addEventListener("change", (e) => {
       const stateName = document.getElementById("stateInput").value;
       researchSelectedSchool(e.target.value, stateName, document.getElementById("gradeInput").value);
@@ -1134,7 +1203,7 @@
       document.getElementById("geminiModelSelect").value = cfg.model;
       document.getElementById("aiKeyStatus").textContent = cfg.apiKey
         ? `Connected (${cfg.model}) — live AI enabled.`
-        : "No API key saved yet — smart local fallback active until you add a key.";
+        : "No API key saved yet — NY/state school list & smart study engine active.";
     }
 
     document.getElementById("saveAiKeyBtn").addEventListener("click", () => {
@@ -1484,7 +1553,6 @@
       closeFullLesson();
     });
 
-    // Study Goal modal controls
     document.getElementById("createStudyGoalBtn").addEventListener("click", () => {
       document.getElementById("studyGoalNameInput").value = "";
       document.getElementById("examDateInput").value = "";
@@ -1531,7 +1599,6 @@
       renderClassesList();
     });
 
-    // Learning Goal modal controls
     document.getElementById("createLearningGoalBtn").addEventListener("click", () => {
       document.getElementById("learningGoalNameInput").value = "";
       document.getElementById("masteryDateInput").value = "";
@@ -1688,7 +1755,6 @@
       showAuthScreen();
     }
 
-    // Sign In handler
     document.getElementById("signInBtn").addEventListener("click", () => {
       const username = document.getElementById("loginUsernameInput").value.trim().toLowerCase();
       const password = document.getElementById("loginPasswordInput").value;
@@ -1712,7 +1778,6 @@
       bootApp(account);
     });
 
-    // Sign Up handler
     document.getElementById("saveAccountBtn").addEventListener("click", () => {
       const username = document.getElementById("signupUsernameInput").value.trim().toLowerCase();
       const password = document.getElementById("signupPasswordInput").value;
